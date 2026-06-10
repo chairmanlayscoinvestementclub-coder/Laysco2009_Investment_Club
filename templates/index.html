@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laysco2009 Investment Club – Grow Together</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4A843;
+            --gold-light: #F0C96B;
+            --gold-dark: #A8822B;
+            --navy: #060E2B;
+            --navy-2: #0B1640;
+            --navy-3: #111E52;
+            --accent-cyan: #00D4FF;
+            --accent-green: #00E5A0;
+            --text: #F0F4FF;
+            --text-muted: #7B8CC4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--navy); color: var(--text); overflow-x: hidden; }
+
+        /* NAV */
+        nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(6,14,43,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(212,168,67,0.1); padding: 16px 0; }
+        .nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--gold); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--navy); font-size: 1rem; }
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+        .nav-link-item { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+        .nav-link-item:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+        .btn-nav-login { color: var(--gold) !important; border: 1px solid rgba(212,168,67,0.3); }
+        .btn-nav-join { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy) !important; font-weight: 700; padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 0.875rem; transition: all 0.2s; }
+        .btn-nav-join:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(212,168,67,0.3); }
+
+        /* HERO */
+        .hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding-top: 80px; }
+        .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,168,67,0.08) 0%, transparent 70%), radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,212,255,0.06) 0%, transparent 60%), var(--navy); }
+        .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(212,168,67,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(212,168,67,0.04) 1px, transparent 1px); background-size: 60px 60px; }
+        .hero-content { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 1; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(212,168,67,0.1); border: 1px solid rgba(212,168,67,0.2); border-radius: 50px; padding: 6px 16px; font-size: 0.78rem; font-weight: 600; color: var(--gold-light); margin-bottom: 24px; }
+        .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; letter-spacing: -1px; }
+        .hero-title .highlight { background: linear-gradient(135deg, var(--gold), var(--gold-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-desc { color: var(--text-muted); font-size: 1rem; line-height: 1.7; margin-bottom: 36px; max-width: 480px; }
+        .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-hero-primary { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 14px 28px; border-radius: 12px; text-decoration: none; border: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,168,67,0.3); color: var(--navy); }
+        .btn-hero-secondary { background: transparent; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 0.95rem; padding: 14px 28px; border-radius: 12px; text-decoration: none; border: 1px solid rgba(255,255,255,0.12); display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn-hero-secondary:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+        .hero-stats { display: flex; gap: 32px; margin-top: 48px; padding-top: 36px; border-top: 1px solid rgba(255,255,255,0.06); }
+        .hero-stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--gold-light); }
+        .hero-stat-label { color: var(--text-muted); font-size: 0.75rem; font-weight: 500; margin-top: 2px; }
+
+        /* DASHBOARD PREVIEW CARD */
+        .hero-visual { position: relative; }
+        .preview-card { background: linear-gradient(135deg, #111B47 0%, #162054 100%); border: 1px solid rgba(212,168,67,0.15); border-radius: 20px; padding: 24px; box-shadow: 0 32px 64px rgba(0,0,0,0.5); }
+        .preview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .preview-title { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+        .preview-dot { display: flex; gap: 5px; }
+        .preview-dot span { width: 8px; height: 8px; border-radius: 50%; }
+        .mini-stat { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+        .mini-stat-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+        .mini-stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; }
+        .mini-stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+        .preview-chart { margin-top: 16px; background: rgba(255,255,255,0.03); border-radius: 12px; padding: 12px; }
+        .chart-bar-row { display: flex; gap: 4px; align-items: flex-end; height: 60px; margin-bottom: 8px; }
+        .chart-bar { flex: 1; border-radius: 4px 4px 0 0; transition: all 0.3s; }
+        .chart-labels { display: flex; gap: 4px; }
+        .chart-lbl { flex: 1; text-align: center; font-size: 0.6rem; color: var(--text-muted); }
+        .glow-orb { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+        .orb-gold { width: 300px; height: 300px; background: rgba(212,168,67,0.12); top: -100px; right: -100px; }
+        .orb-blue { width: 200px; height: 200px; background: rgba(0,212,255,0.07); bottom: -80px; left: -60px; }
+
+        /* FEATURES */
+        .features { padding: 100px 0; position: relative; }
+        .features-bg { position: absolute; inset: 0; background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 50%, var(--navy) 100%); }
+        .section-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+        .section-label { text-align: center; margin-bottom: 56px; }
+        .section-badge { display: inline-block; background: rgba(212,168,67,0.1); border: 1px solid rgba(212,168,67,0.2); color: var(--gold-light); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 6px 16px; border-radius: 50px; margin-bottom: 16px; }
+        .section-heading { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 14px; }
+        .section-sub { color: var(--text-muted); font-size: 1rem; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .feature-card { background: linear-gradient(135deg, var(--navy-3) 0%, var(--navy-2) 100%); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; padding: 28px; transition: all 0.3s; }
+        .feature-card:hover { transform: translateY(-4px); border-color: rgba(212,168,67,0.2); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+        .feature-icon-wrap { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 18px; }
+        .feature-name { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+        .feature-desc { color: var(--text-muted); font-size: 0.875rem; line-height: 1.6; }
+
+        /* HOW IT WORKS */
+        .how { padding: 100px 0; }
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 56px; }
+        .step { text-align: center; }
+        .step-num { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--navy); margin: 0 auto 16px; }
+        .step-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; }
+        .step-desc { color: var(--text-muted); font-size: 0.825rem; line-height: 1.6; }
+        .step-line { display: none; }
+
+        /* CTA BANNER */
+        .cta-banner { padding: 80px 0; }
+        .cta-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .cta-box { background: linear-gradient(135deg, rgba(212,168,67,0.12) 0%, rgba(212,168,67,0.04) 100%); border: 1px solid rgba(212,168,67,0.25); border-radius: 24px; padding: 60px 48px; text-align: center; position: relative; overflow: hidden; }
+        .cta-box::before { content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(212,168,67,0.15), transparent); border-radius: 50%; }
+        .cta-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; margin-bottom: 14px; }
+        .cta-desc { color: var(--text-muted); font-size: 1rem; max-width: 500px; margin: 0 auto 32px; }
+
+        /* FOOTER */
+        .home-footer { background: var(--navy-2); border-top: 1px solid rgba(255,255,255,0.05); padding: 40px 0; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+        .home-footer a { color: var(--gold-light); text-decoration: none; }
+
+        @media (max-width: 991px) {
+            .hero-content { grid-template-columns: 1fr; text-align: center; }
+            .hero-cta { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-visual { display: none; }
+            .features-grid { grid-template-columns: 1fr 1fr; }
+            .steps { grid-template-columns: 1fr 1fr; }
+            .nav-links .nav-link-item { display: none; }
+        }
+        @media (max-width: 576px) {
+            .features-grid { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr; }
+            .cta-box { padding: 40px 24px; }
+        }
+
+        /* Floating animation */
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+        .preview-card { animation: float 6s ease-in-out infinite; }
+
+        /* Scroll fade-in */
+        .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .fade-in.visible { opacity: 1; transform: none; }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-inner">
+        <a href="{{ url_for('home') }}" class="logo">
+            <span class="logo-icon"><i class="fas fa-chart-line"></i></span>
+            Laysco<span style="color:var(--gold-light)">2009</span>
+        </a>
+        <div class="nav-links">
+            <a href="#features" class="nav-link-item">Features</a>
+            <a href="#how" class="nav-link-item">How It Works</a>
+            <a href="{{ url_for('login') }}" class="nav-link-item btn-nav-login">Login</a>
+            <a href="{{ url_for('join') }}" class="btn-nav-join">Join Club</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+        <div class="hero-left">
+            <h1 class="hero-title">
+                Invest Smarter,<br>
+                <span class="highlight">Grow Together</span><br>
+                As One Club
+            </h1>
+            <p class="hero-desc">
+                Laysco2009 Investment Club — where members pool resources, build savings, access loans, and grow wealth together. A modern financial system for our community.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ url_for('join') }}" class="btn-hero-primary">
+                    <i class="fas fa-user-plus"></i>Join the Club
+                </a>
+                <a href="{{ url_for('login') }}" class="btn-hero-secondary">
+                    <i class="fas fa-sign-in-alt"></i>Member Login
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <div class="hero-stat-value">UGX+</div>
+                    <div class="hero-stat-label">Total Savings Pool</div>
+                </div>
+                <div>
+                    <div class="hero-stat-value">2009</div>
+                    <div class="hero-stat-label">Founded</div>
+                </div>
+                <div>
+                    <div class="hero-stat-value">100%</div>
+                    <div class="hero-stat-label">Transparent</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="glow-orb orb-gold"></div>
+            <div class="glow-orb orb-blue"></div>
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">MEMBER DASHBOARD</span>
+                    <div class="preview-dot">
+                        <span style="background:#FF5F57"></span>
+                        <span style="background:#FFBD2E"></span>
+                        <span style="background:#28CA41"></span>
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-icon" style="background:rgba(212,168,67,0.15)"><i class="fas fa-coins" style="color:var(--gold)"></i></div>
+                    <div>
+                        <div class="mini-stat-value" style="color:var(--gold-light)">UGX 2,500,000</div>
+                        <div class="mini-stat-label">Total Savings</div>
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-icon" style="background:rgba(0,229,160,0.12)"><i class="fas fa-hand-holding-usd" style="color:var(--accent-green)"></i></div>
+                    <div>
+                        <div class="mini-stat-value" style="color:var(--accent-green)">UGX 1,750,000</div>
+                        <div class="mini-stat-label">Loan Eligibility</div>
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-icon" style="background:rgba(0,212,255,0.12)"><i class="fas fa-chart-bar" style="color:var(--accent-cyan)"></i></div>
+                    <div>
+                        <div class="mini-stat-value" style="color:var(--accent-cyan)">Active</div>
+                        <div class="mini-stat-label">Account Status</div>
+                    </div>
+                </div>
+                <div class="preview-chart">
+                    <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:8px;font-weight:600">MONTHLY SAVINGS</div>
+                    <div class="chart-bar-row">
+                        <div class="chart-bar" style="height:35%;background:rgba(212,168,67,0.3)"></div>
+                        <div class="chart-bar" style="height:55%;background:rgba(212,168,67,0.4)"></div>
+                        <div class="chart-bar" style="height:45%;background:rgba(212,168,67,0.3)"></div>
+                        <div class="chart-bar" style="height:70%;background:rgba(212,168,67,0.5)"></div>
+                        <div class="chart-bar" style="height:60%;background:rgba(212,168,67,0.4)"></div>
+                        <div class="chart-bar" style="height:90%;background:linear-gradient(var(--gold-light),var(--gold))"></div>
+                    </div>
+                    <div class="chart-labels">
+                        <span class="chart-lbl">Jan</span><span class="chart-lbl">Feb</span><span class="chart-lbl">Mar</span>
+                        <span class="chart-lbl">Apr</span><span class="chart-lbl">May</span><span class="chart-lbl">Jun</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+    <div class="features-bg"></div>
+    <div class="section-container">
+        <div class="section-label fade-in">
+            <div class="section-badge">What We Offer</div>
+            <h2 class="section-heading">Everything You Need<br>in One Place</h2>
+            <p class="section-sub">A complete financial management platform designed for investment clubs, with transparency and security at the core.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon-wrap" style="background:rgba(212,168,67,0.12)">
+                    <i class="fas fa-piggy-bank" style="color:var(--gold)"></i>
+                </div>
+                <div class="feature-name">Smart Savings</div>
+                <div class="feature-desc">Track every contribution with a full approval workflow. Dual-signatory system ensures every transaction is verified and secure.</div>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon-wrap" style="background:rgba(0,229,160,0.1)">
+                    <i class="fas fa-hand-holding-usd" style="color:var(--accent-green)"></i>
+                </div>
+                <div class="feature-name">Instant Loan Access</div>
+                <div class="feature-desc">Apply for loans up to 70% of your savings. Real-time eligibility checks with transparent interest calculations.</div>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon-wrap" style="background:rgba(0,212,255,0.1)">
+                    <i class="fas fa-chart-line" style="color:var(--accent-cyan)"></i>
+                </div>
+                <div class="feature-name">Live Dashboard</div>
+                <div class="feature-desc">Real-time financial overview for every member. See your savings, loans, and contribution history at a glance.</div>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon-wrap" style="background:rgba(139,92,246,0.1)">
+                    <i class="fas fa-shield-alt" style="color:#8B5CF6"></i>
+                </div>
+                <div class="feature-name">Multi-Level Approval</div>
+                <div class="feature-desc">Chairperson, Secretary, and Treasurer each play a role. No single person can approve major transactions alone.</div>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon-wrap" style="background:rgba(255,125,59,0.1)">
+                    <i class="fas fa-file-invoice" style="color:var(--accent-orange, #FF7D3B)"></i>
+                </div>
+                <div class="feature-name">Account Statements</div>
+                <div class="feature-desc">Full transaction history for every member. Download statements and track your financial journey from day one.</div>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon-wrap" style="background:rgba(212,168,67,0.1)">
+                    <i class="fas fa-users" style="color:var(--gold-light)"></i>
+                </div>
+                <div class="feature-name">Member Management</div>
+                <div class="feature-desc">Admins can register, activate/deactivate members, reset passwords, and view complete member profiles.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+    <div class="section-container">
+        <div class="section-label fade-in" style="text-align:center">
+            <div class="section-badge">Simple Process</div>
+            <h2 class="section-heading">How It Works</h2>
+            <p class="section-sub">Getting started with Laysco2009 is simple. Follow these steps to become a member and start growing your wealth.</p>
+        </div>
+        <div class="steps">
+            <div class="step fade-in">
+                <div class="step-num">1</div>
+                <div class="step-title">Request to Join</div>
+                <div class="step-desc">Fill in the online join request form with your details. The admin team will review your application promptly.</div>
+            </div>
+            <div class="step fade-in">
+                <div class="step-num">2</div>
+                <div class="step-title">Account Activation</div>
+                <div class="step-desc">Once approved, you receive login credentials. Pay the joining fee and get access to your personal dashboard.</div>
+            </div>
+            <div class="step fade-in">
+                <div class="step-num">3</div>
+                <div class="step-title">Start Saving</div>
+                <div class="step-desc">Make regular monthly contributions. Every saving is recorded and approved by the club's signatories.</div>
+            </div>
+            <div class="step fade-in">
+                <div class="step-num">4</div>
+                <div class="step-title">Access Benefits</div>
+                <div class="step-desc">Apply for loans, request withdrawals, and enjoy the returns on the club's collective investments.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner">
+    <div class="cta-inner">
+        <div class="cta-box fade-in">
+            <h2 class="cta-title">Ready to Start Your Journey?</h2>
+            <p class="cta-desc">Join hundreds of members already growing their wealth through collective investment and savings.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                <a href="{{ url_for('join') }}" class="btn-hero-primary">
+                    <i class="fas fa-user-plus"></i>Join the Club Today
+                </a>
+                <a href="{{ url_for('login') }}" class="btn-hero-secondary">
+                    <i class="fas fa-sign-in-alt"></i>Member Login
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="home-footer">
+    <p>© 2025 <strong style="color:var(--gold)">Laysco2009 Investment Club</strong></p>
+    <p style="margin-top:8px"><a href="{{ url_for('login') }}">Member Login</a> · <a href="{{ url_for('join') }}">Join Club</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('visible'), i * 100);
+        }
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

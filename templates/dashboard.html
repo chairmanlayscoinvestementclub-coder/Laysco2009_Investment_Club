@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome-banner { background: linear-gradient(135deg, rgba(212,168,67,0.12) 0%, rgba(212,168,67,0.04) 100%); border: 1px solid rgba(212,168,67,0.2); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.welcome-text h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
+.welcome-text p { color: var(--text-muted); font-size: 0.875rem; margin: 0; }
+.welcome-avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.4rem; color: var(--navy); flex-shrink: 0; }
+.action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 768px) { .action-grid { grid-template-columns: repeat(2, 1fr); } }
+.loan-card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
+.loan-header { padding: 14px 18px; background: rgba(255,125,59,0.08); border-bottom: 1px solid rgba(255,125,59,0.1); display: flex; align-items: center; gap: 8px; }
+.loan-item { padding: 14px 18px; border-bottom: 1px solid var(--border-light); }
+.loan-item:last-child { border: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-text">
+        {% if member.role in ['chairperson', 'treasurer', 'secretary'] %}
+        <h2>Welcome back, {{ member.role|capitalize }} 👋</h2>
+        <p>Administrator Account &nbsp;·&nbsp; <span style="color:var(--accent-green)"><i class="fas fa-circle" style="font-size:0.5rem;vertical-align:middle"></i> Active</span></p>
+        {% else %}
+        <h2>Welcome back, {{ member.first_name }} 👋</h2>
+        <p>Member ID: <strong style="color:var(--gold-light)">#{{ member.member_id }}</strong> &nbsp;·&nbsp; Role: <strong style="color:var(--text-secondary)">{{ member.role|capitalize }}</strong> &nbsp;·&nbsp; <span style="color:var(--accent-green)"><i class="fas fa-circle" style="font-size:0.5rem;vertical-align:middle"></i> Active</span></p>
+        {% endif %}
+    </div>
+    {% if member.role in ['chairperson', 'treasurer', 'secretary'] %}
+    <div class="welcome-avatar">{{ member.role[0].upper() }}</div>
+    {% else %}
+    <div class="welcome-avatar">{{ member.first_name[0] }}{{ member.last_name[0] }}</div>
+    {% endif %}
+</div>
+
+<!-- Stats Row -->
+{% if member.role in ['chairperson', 'treasurer', 'secretary'] %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon" style="background:rgba(139,92,246,0.15)">
+                <i class="fas fa-users" style="color:#A78BFA"></i>
+            </div>
+            <div class="stat-value" style="color:#A78BFA">{{ stats.total_members if stats else 0 }}</div>
+            <div class="stat-label">Total Members</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-gold">
+            <div class="stat-icon" style="background:rgba(212,168,67,0.15)">
+                <i class="fas fa-coins" style="color:var(--gold)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--gold-light)">{{ "{:,.0f}".format(stats.total_savings if stats else 0) }}</div>
+            <div class="stat-label">Club Savings (UGX)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-orange">
+            <div class="stat-icon" style="background:rgba(255,125,59,0.12)">
+                <i class="fas fa-clock" style="color:var(--accent-orange)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-orange)">{{ stats.pending_savings if stats else 0 }}</div>
+            <div class="stat-label">Pending Approvals</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon" style="background:rgba(0,229,160,0.12)">
+                <i class="fas fa-hand-holding-usd" style="color:var(--accent-green)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-green)">{{ "{:,.0f}".format(stats.total_loans if stats else 0) }}</div>
+            <div class="stat-label">Active Loans (UGX)</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-gold">
+            <div class="stat-icon" style="background:rgba(212,168,67,0.15)">
+                <i class="fas fa-coins" style="color:var(--gold)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--gold-light)">{{ "{:,.0f}".format(total_savings) }}</div>
+            <div class="stat-label">Total Savings (UGX)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon" style="background:rgba(0,229,160,0.12)">
+                <i class="fas fa-hand-holding-usd" style="color:var(--accent-green)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-green)">{{ "{:,.0f}".format(loan_eligibility) }}</div>
+            <div class="stat-label">Loan Eligibility (UGX)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-orange">
+            <div class="stat-icon" style="background:rgba(255,125,59,0.12)">
+                <i class="fas fa-exclamation-circle" style="color:var(--accent-orange)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-orange)">{{ active_loans|length }}</div>
+            <div class="stat-label">Active Loans</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-cyan">
+            <div class="stat-icon" style="background:rgba(0,212,255,0.12)">
+                <i class="fas fa-clock" style="color:var(--accent-cyan)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-cyan)">{{ pending_savings_count }}</div>
+            <div class="stat-label">Pending Savings</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Quick Actions Grid -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="section-title"><span class="gold-dot"></span>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                {% if member.role in ['chairperson', 'treasurer', 'secretary'] %}
+                <div class="action-grid">
+                    <!-- Admin Actions -->
+                    <a href="{{ url_for('admin_reports') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(212,168,67,0.12)">
+                            <i class="fas fa-file-invoice-dollar" style="color:var(--gold)"></i>
+                        </div>
+                        <div class="action-label">Savings Records</div>
+                    </a>
+                    <a href="{{ url_for('savings_approvals') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(0,229,160,0.12)">
+                            <i class="fas fa-piggy-bank" style="color:var(--accent-green)"></i>
+                        </div>
+                        <div class="action-label">Savings Approvals</div>
+                    </a>
+                    <a href="{{ url_for('pending_approvals') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(0,212,255,0.12)">
+                            <i class="fas fa-hand-holding-usd" style="color:var(--accent-cyan)"></i>
+                        </div>
+                        <div class="action-label">Loan Requests</div>
+                    </a>
+                    <a href="{{ url_for('club_account') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(139,92,246,0.12)">
+                            <i class="fas fa-university" style="color:#A78BFA"></i>
+                        </div>
+                        <div class="action-label">Club Account</div>
+                    </a>
+                    <a href="{{ url_for('view_member_status') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(255,125,59,0.12)">
+                            <i class="fas fa-users" style="color:var(--accent-orange)"></i>
+                        </div>
+                        <div class="action-label">Manage Members</div>
+                    </a>
+                    <a href="{{ url_for('admin_reports') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(139,92,246,0.08)">
+                            <i class="fas fa-chart-pie" style="color:#A78BFA"></i>
+                        </div>
+                        <div class="action-label">Reports & Analytics</div>
+                    </a>
+                </div>
+                {% else %}
+                <div class="action-grid">
+                    <!-- Member Actions -->
+                    <a href="{{ url_for('record_savings') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(212,168,67,0.12)">
+                            <i class="fas fa-piggy-bank" style="color:var(--gold)"></i>
+                        </div>
+                        <div class="action-label">Enter Saving</div>
+                    </a>
+                    <a href="{{ url_for('member_statement') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(0,212,255,0.12)">
+                            <i class="fas fa-file-invoice-dollar" style="color:var(--accent-cyan)"></i>
+                        </div>
+                        <div class="action-label">My Statement</div>
+                    </a>
+                    <a href="{{ url_for('apply_loan') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(0,229,160,0.12)">
+                            <i class="fas fa-hand-holding-usd" style="color:var(--accent-green)"></i>
+                        </div>
+                        <div class="action-label">Apply for Loan</div>
+                    </a>
+                    <a href="{{ url_for('request_withdrawal') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(255,125,59,0.12)">
+                            <i class="fas fa-money-bill-wave" style="color:var(--accent-orange)"></i>
+                        </div>
+                        <div class="action-label">Request Withdrawal</div>
+                    </a>
+                    <a href="#helpModal" data-bs-toggle="modal" class="action-card">
+                        <div class="action-icon" style="background:rgba(0,229,160,0.08)">
+                            <i class="fas fa-life-ring" style="color:var(--accent-green)"></i>
+                        </div>
+                        <div class="action-label">Help & Support</div>
+                    </a>
+                    <a href="{{ url_for('change_password') }}" class="action-card">
+                        <div class="action-icon" style="background:rgba(139,92,246,0.12)">
+                            <i class="fas fa-key" style="color:#8B5CF6"></i>
+                        </div>
+                        <div class="action-label">Change Password</div>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if member.role in ['chairperson', 'treasurer', 'secretary'] %}
+        <!-- Pending Approvals -->
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="section-title"><span class="gold-dot"></span>Pending Approvals</h6>
+                <a href="{{ url_for('savings_approvals') }}" class="btn btn-sm btn-outline-gold" style="font-size:0.75rem;padding:4px 12px">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if stats.pending_savings > 0 %}
+                <div style="padding:16px;border-bottom:1px solid var(--border-light)">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div style="font-weight:600;color:var(--text-primary);font-size:0.9rem">{{ stats.pending_savings }} Savings</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Awaiting approval</div>
+                        </div>
+                        <a href="{{ url_for('savings_approvals') }}" class="btn btn-gold btn-sm">Review</a>
+                    </div>
+                </div>
+                {% if stats.pending_loans > 0 %}
+                <div style="padding:16px;border-bottom:1px solid var(--border-light)">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div style="font-weight:600;color:var(--text-primary);font-size:0.9rem">{{ stats.pending_loans }} Loans</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Loan applications</div>
+                        </div>
+                        <a href="{{ url_for('pending_approvals') }}" class="btn btn-gold btn-sm">Review</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if stats.pending_withdrawals > 0 %}
+                <div style="padding:16px">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div style="font-weight:600;color:var(--text-primary);font-size:0.9rem">{{ stats.pending_withdrawals }} Withdrawals</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Fund requests</div>
+                        </div>
+                        <a href="{{ url_for('withdrawal_approvals') }}" class="btn btn-gold btn-sm">Review</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% else %}
+                <div style="padding:40px;text-align:center;color:var(--text-muted)">
+                    <i class="fas fa-check-circle fa-2x mb-3" style="color:var(--accent-green);opacity:0.6"></i>
+                    <p style="margin:0;font-size:0.875rem">All caught up! No pending approvals.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <!-- Recent Savings -->
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="section-title"><span class="gold-dot"></span>Recent Savings</h6>
+                <a href="{{ url_for('member_statement') }}" class="btn btn-sm btn-outline-gold" style="font-size:0.75rem;padding:4px 12px">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_savings %}
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr>
+                            <th>Date</th><th>Amount (UGX)</th><th>Description</th><th>Status</th>
+                        </tr></thead>
+                        <tbody>
+                        {% for s in recent_savings[:5] %}
+                        <tr>
+                            <td style="color:var(--text-secondary)">{{ s.date }}</td>
+                            <td style="color:var(--gold-light);font-weight:600">{{ "{:,.0f}".format(s.amount) }}</td>
+                            <td style="color:var(--text-muted)">{{ s.description or '—' }}</td>
+                            <td>
+                                <span class="badge {% if s.status=='approved' %}badge-approved{% elif s.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">
+                                    {{ s.status|capitalize }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="padding:40px;text-align:center;color:var(--text-muted)">
+                    <i class="fas fa-piggy-bank fa-2x mb-3" style="opacity:0.3"></i>
+                    <p style="margin:0;font-size:0.875rem">No savings recorded yet.</p>
+                    <a href="{{ url_for('record_savings') }}" class="btn btn-gold btn-sm mt-3">Enter First Saving</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right panel -->
+    <div class="col-md-4">
+        {% if member.role in ['chairperson', 'treasurer', 'secretary'] %}
+        <!-- Club Overview -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="section-title"><span class="gold-dot"></span>Club Overview</h6>
+            </div>
+            <div class="card-body">
+                <div style="text-align:center;margin-bottom:20px">
+                    <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--gold-light)">
+                        <a href="{{ url_for('admin_savings_records') }}" style="color:inherit;text-decoration:none">UGX {{ "{:,.0f}".format(stats.total_savings) }}</a>
+                    </div>
+                    <div style="color:var(--text-muted);font-size:0.78rem;margin-top:4px">Total Club Savings</div>
+                    <div style="margin-top:10px;font-size:0.85rem;">
+                        <a href="{{ url_for('admin_savings_records') }}" class="btn btn-outline-secondary btn-sm">View all savings records</a>
+                    </div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px">
+                    <div class="d-flex justify-content-between mb-2">
+                        <a href="{{ url_for('admin_reports') }}" style="color:var(--text-muted);font-size:0.8rem;text-decoration:none">Active Loans</a>
+                        <span style="color:var(--accent-orange);font-size:0.8rem;font-weight:600">{{ "{:,.0f}".format(stats.total_loans) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <div style="text-align:center">
+                            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;color:var(--accent-green)">{{ stats.total_members }}</div>
+                            <div style="font-size:0.7rem;color:var(--text-muted)">Active Members</div>
+                        </div>
+                        <div style="text-align:center">
+                            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;color:var(--accent-cyan)">{{ stats.pending_savings }}</div>
+                            <div style="font-size:0.7rem;color:var(--text-muted)">Pending</div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3" style="gap:10px;flex-wrap:wrap">
+                        <a href="{{ url_for('view_member_status', status='active') }}" class="btn btn-outline-secondary btn-sm">View active members</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Savings Progress -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="section-title"><span class="gold-dot"></span>Savings Overview</h6>
+            </div>
+            <div class="card-body">
+                <div style="text-align:center;margin-bottom:20px">
+                    <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--gold-light)">
+                        UGX {{ "{:,.0f}".format(total_savings) }}
+                    </div>
+                    <div style="color:var(--text-muted);font-size:0.78rem;margin-top:4px">Total Savings</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:var(--text-muted);font-size:0.8rem">Loan Eligibility</span>
+                        <span style="color:var(--accent-green);font-size:0.8rem;font-weight:600">70%</span>
+                    </div>
+                    <div class="progress mb-3">
+                        <div class="progress-bar" style="width:70%;background:linear-gradient(90deg,var(--accent-green),#00A070)"></div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <div style="text-align:center">
+                            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;color:var(--accent-green)">{{ "{:,.0f}".format(total_savings * 0.7) }}</div>
+                            <div style="font-size:0.7rem;color:var(--text-muted)">Max Loan</div>
+                        </div>
+                        <div style="text-align:center">
+                            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;color:var(--accent-cyan)">{{ pending_savings_count }}</div>
+                            <div style="font-size:0.7rem;color:var(--text-muted)">Pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Loans -->
+        <div class="card" id="loansSection">
+            <div class="card-header">
+                <h6 class="section-title"><span class="gold-dot"></span>Active Loans</h6>
+            </div>
+            {% if active_loans %}
+            {% for loan in active_loans %}
+            <div class="loan-item">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--accent-orange);font-size:0.95rem">
+                            UGX {{ "{:,.0f}".format(loan.outstanding) }}
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--text-muted)">Outstanding</div>
+                    </div>
+                    <span class="badge badge-active">Active</span>
+                </div>
+                <div style="font-size:0.78rem;color:var(--text-muted)">
+                    <i class="fas fa-calendar me-1"></i>Due: {{ loan.due_date }}
+                </div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:3px">
+                    <i class="fas fa-tag me-1"></i>{{ loan.purpose or 'General' }}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div style="padding:28px;text-align:center;color:var(--text-muted)">
+                <i class="fas fa-check-circle fa-2x mb-2" style="color:var(--accent-green);opacity:0.6"></i>
+                <p style="margin:0;font-size:0.825rem">No active loans</p>
+                <a href="{{ url_for('apply_loan') }}" class="btn btn-sm btn-gold mt-2" style="font-size:0.78rem">Apply for Loan</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background:var(--navy-card);border:1px solid rgba(0,229,160,0.2);border-radius:20px">
+            <div class="modal-header" style="border-color:rgba(255,255,255,0.06)">
+                <h5 class="modal-title" style="color:var(--text-primary);font-family:'Space Grotesk',sans-serif">
+                    <i class="fas fa-life-ring me-2" style="color:var(--accent-green)"></i>Help & Support
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter:invert(1) opacity(0.6)"></button>
+            </div>
+            <div class="modal-body">
+                <div style="display:grid;gap:12px">
+                    <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px">
+                        <div style="font-weight:700;color:var(--text-primary);margin-bottom:8px"><i class="fas fa-phone me-2" style="color:var(--gold)"></i>Contact Admin</div>
+                        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">Call/WhatsApp: +256784466110 | Email: execomlaysco2009ic@gmail.com</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <a href="tel:+256784466110" class="btn btn-sm" style="background:rgba(0,212,255,0.1);color:var(--accent-cyan);border:1px solid rgba(0,212,255,0.2)">
+                                <i class="fas fa-phone me-1"></i>Call
+                            </a>
+                            <a href="https://wa.me/256784466110" target="_blank" class="btn btn-sm" style="background:rgba(0,229,160,0.1);color:var(--accent-green);border:1px solid rgba(0,229,160,0.2)">
+                                <i class="fab fa-whatsapp me-1"></i>WhatsApp
+                            </a>
+                            <a href="mailto:execomlaysco2009ic@gmail.com" class="btn btn-sm" style="background:rgba(212,168,67,0.1);color:var(--gold);border:1px solid rgba(212,168,67,0.2)">
+                                <i class="fas fa-envelope me-1"></i>Email
+                            </a>
+                        </div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px">
+                        <div style="font-weight:700;color:var(--text-primary);margin-bottom:6px"><i class="fas fa-lock me-2" style="color:var(--accent-cyan)"></i>Password Reset</div>
+                        <div style="font-size:0.85rem;color:var(--text-muted)">Contact your admin for a password reset. They can reset it from the admin panel.</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px">
+                        <div style="font-weight:700;color:var(--text-primary);margin-bottom:6px"><i class="fas fa-info-circle me-2" style="color:var(--accent-green)"></i>Club Rules</div>
+                        <div style="font-size:0.85rem;color:var(--text-muted)">Loans are up to 70% of savings. Repayment is within 120 days. 10% interest on approved loans.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-color:rgba(255,255,255,0.06)">
+                <button type="button" class="btn btn-gold" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

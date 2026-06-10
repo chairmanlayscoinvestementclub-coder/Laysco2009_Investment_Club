@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Expense Records – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-section { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+.filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 768px) { .filter-row { grid-template-columns: 1fr; } }
+.record-table { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
+.record-table th { background: rgba(212,168,67,0.08); border-bottom: 1px solid var(--border-light); padding: 12px 16px; font-weight: 600; font-size: 0.85rem; color: var(--text-primary); }
+.record-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+.record-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.stats-card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px; text-align: center; }
+.stats-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+.stats-label { color: var(--text-muted); font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Expense Records</h1>
+    <p class="page-subtitle">Complete history of club expenses, with filters by member, category, month, year, and amounts.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ total_stats.count or 0 }}</div>
+            <div class="stats-label">Total Expense Items</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">UGX {{ "{:,.0f}".format(total_stats.total or 0) }}</div>
+            <div class="stats-label">Total Amount</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">UGX {{ "{:,.0f}".format(filtered_total or 0) }}</div>
+            <div class="stats-label">Filtered Total</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ categories|length }}</div>
+            <div class="stats-label">Categories</div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-section">
+    <h6 class="section-title mb-3"><span class="gold-dot"></span>Filter & Search</h6>
+    <form method="GET" class="mb-0">
+        <div class="filter-row">
+            <div>
+                <label class="form-label">Paid By (Member)</label>
+                <input type="text" name="member" class="form-control" placeholder="Search by member name or ID" value="{{ filters.member }}">
+            </div>
+            <div>
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+            </div>
+            <div>
+                <label class="form-label">Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+            </div>
+            <div>
+                <label class="form-label">Year</label>
+                <select name="year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Month</label>
+                <select name="month" class="form-select">
+                    <option value="">All Months</option>
+                    {% for num,label in [('01','January'),('02','February'),('03','March'),('04','April'),('05','May'),('06','June'),('07','July'),('08','August'),('09','September'),('10','October'),('11','November'),('12','December')] %}
+                    <option value="{{ num }}" {% if filters.month == num %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Newest First</option>
+                    <option value="date_asc" {% if filters.sort == 'date_asc' %}selected{% endif %}>Oldest First</option>
+                    <option value="amount_desc" {% if filters.sort == 'amount_desc' %}selected{% endif %}>Largest Amount</option>
+                    <option value="amount_asc" {% if filters.sort == 'amount_asc' %}selected{% endif %}>Smallest Amount</option>
+                    <option value="category_asc" {% if filters.sort == 'category_asc' %}selected{% endif %}>Category A-Z</option>
+                    <option value="category_desc" {% if filters.sort == 'category_desc' %}selected{% endif %}>Category Z-A</option>
+                    <option value="member_asc" {% if filters.sort == 'member_asc' %}selected{% endif %}>Member A-Z</option>
+                    <option value="member_desc" {% if filters.sort == 'member_desc' %}selected{% endif %}>Member Z-A</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-gold">
+                <i class="fas fa-search me-2"></i>Apply Filters
+            </button>
+            <a href="{{ url_for('admin_expense_records') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>Clear Filters
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="record-table">
+    {% if expenses %}
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;color:var(--text-primary)">{{ expense.first_name }} {{ expense.last_name }}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted)">#{{ expense.member_code }}</div>
+                    </td>
+                    <td style="color:var(--accent-orange);font-weight:700;font-family:'Space Grotesk',sans-serif">UGX {{ "{:,.0f}".format(expense.amount) }}</td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.date }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td>{{ expense.receipt_no or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding:60px;text-align:center;color:var(--text-muted)">
+        <i class="fas fa-search fa-3x mb-3" style="opacity:0.3"></i>
+        <h5>No expense records found</h5>
+        <p>Try adjusting the filters or select another period.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

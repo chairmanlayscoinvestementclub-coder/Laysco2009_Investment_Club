@@ -1,0 +1,676 @@
+{
+  "found": [
+    {
+      "template": "templates/500.html",
+      "endpoint": "home",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/add_loan.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_expense_records.html",
+      "endpoint": "admin_expense_records",
+      "exists_in_app_py": false
+    },
+    {
+      "template": "templates/admin_loan_records.html",
+      "endpoint": "admin_loan_records",
+      "exists_in_app_py": false
+    },
+    {
+      "template": "templates/admin_password_reset.html",
+      "endpoint": "admin_password_reset_approve",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "withdrawal_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "export_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "export_loans",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "export_club_financials",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "export_fines",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "export_members",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "export_audit",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "savings_analytics",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "record_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "admin_savings_records",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "record_expense",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "view_member_status",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "manage_join_requests",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "audit_history",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "savings_analytics",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "search_member",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "club_account",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "record_expense",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_reports.html",
+      "endpoint": "withdrawal_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_savings_analytics.html",
+      "endpoint": "admin_reports",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/admin_savings_records.html",
+      "endpoint": "admin_savings_records",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/apply_loan.html",
+      "endpoint": "member_statement",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/audit_history.html",
+      "endpoint": "admin_reports",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/audit_history.html",
+      "endpoint": "audit_history",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "static",
+      "exists_in_app_py": false
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "home",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "home",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "dashboard",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "dashboard",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "member_statement",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "change_password",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "logout",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "withdrawal_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "approve_transaction_edits",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "manage_join_requests",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "view_member_status",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "search_member",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "member_password_reset",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "record_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "record_expense",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "admin_edit_transaction",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "dashboard",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "dashboard",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "member_statement",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "record_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "apply_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "request_withdrawal",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "change_password",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "logout",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "static",
+      "exists_in_app_py": false
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "admin_reports",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "club_account",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "view_member_status",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "admin_reports",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "record_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "member_statement",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "apply_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "request_withdrawal",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "change_password",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "withdrawal_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "member_statement",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "record_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "admin_savings_records",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "admin_savings_records",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "admin_reports",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "view_member_status",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/dashboard.html",
+      "endpoint": "apply_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/edit_fine.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/edit_loan.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/edit_savings.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/edit_savings.html",
+      "endpoint": "delete_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "home",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/index.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/invalid_savings_cleanup.html",
+      "endpoint": "admin_reports",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/invalid_savings_cleanup.html",
+      "endpoint": "delete_invalid_saving",
+      "exists_in_app_py": false
+    },
+    {
+      "template": "templates/join.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/login.html",
+      "endpoint": "join",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "view_member_status",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "member_password_reset",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "member_deactivate",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "member_activate",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "edit_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "delete_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "add_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "edit_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "record_loan_repayment",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "delete_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/member_details.html",
+      "endpoint": "edit_fine",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/pending_approvals.html",
+      "endpoint": "review_loan",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/pending_savings_approvals.html",
+      "endpoint": "review_savings",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/record_loan_repayment.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/record_savings.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/register.html",
+      "endpoint": "login",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/review_loan.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/review_loan.html",
+      "endpoint": "pending_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/review_savings.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/review_savings.html",
+      "endpoint": "savings_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/review_withdrawal.html",
+      "endpoint": "withdrawal_approvals",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/search_member.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/view_member_status.html",
+      "endpoint": "manage_join_requests",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/view_member_status.html",
+      "endpoint": "member_details",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/view_member_status.html",
+      "endpoint": "member_deactivate",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/view_member_status.html",
+      "endpoint": "member_activate",
+      "exists_in_app_py": true
+    },
+    {
+      "template": "templates/withdrawal_approvals.html",
+      "endpoint": "review_withdrawal",
+      "exists_in_app_py": true
+    }
+  ],
+  "missing": [
+    {
+      "template": "templates/admin_expense_records.html",
+      "endpoint": "admin_expense_records"
+    },
+    {
+      "template": "templates/admin_loan_records.html",
+      "endpoint": "admin_loan_records"
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "static"
+    },
+    {
+      "template": "templates/base.html",
+      "endpoint": "static"
+    },
+    {
+      "template": "templates/invalid_savings_cleanup.html",
+      "endpoint": "delete_invalid_saving"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Review Savings #{{ savings.savings_id }} – Laysco2009{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{{ url_for('savings_approvals') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  <div>
+    <h1 class="page-title">Review Savings Entry</h1>
+    <p class="page-subtitle">Savings ID #{{ savings.savings_id }}</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card mb-4">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Entry Details</h6></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <div class="avatar-sm" style="width:46px;height:46px;font-size:1rem">{{ savings.first_name[0] }}{{ savings.last_name[0] }}</div>
+          <div>
+            <div style="font-weight:700">{{ savings.first_name }} {{ savings.last_name }}</div>
+            <div style="color:var(--text-muted);font-size:0.8rem">{{ savings.email }}</div>
+          </div>
+        </div>
+        <div style="text-align:center;background:rgba(212,168,67,0.08);border:1px solid rgba(212,168,67,0.15);border-radius:12px;padding:20px;margin-bottom:16px">
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px">SAVINGS AMOUNT</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--gold-light)">UGX {{ "{:,.0f}".format(savings.amount) }}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">{{ savings.date }}</div>
+        </div>
+        <div style="display:grid;gap:8px;font-size:0.82rem">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--text-muted)">Description</span>
+            <span style="color:var(--text-secondary)">{{ savings.description or '—' }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--text-muted)">Balance After</span>
+            <span style="color:var(--text-secondary)">UGX {{ "{:,.0f}".format(savings.balance_after) }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--text-muted)">Recorded By</span>
+            <span style="color:var(--text-secondary)">{{ savings.treasurer_first }} {{ savings.treasurer_last }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--text-muted)">Status</span>
+            <span class="badge badge-pending">{{ savings.status|capitalize }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Your Decision</h6></div>
+      <div class="card-body">
+        {% if voted %}
+        <div style="text-align:center;padding:32px">
+          <i class="fas fa-check-circle fa-3x mb-3" style="color:var(--accent-green)"></i>
+          <h5 style="color:var(--text-primary)">Already Voted</h5>
+          <p style="color:var(--text-muted)">You have already submitted your decision for this entry.</p>
+          <a href="{{ url_for('savings_approvals') }}" class="btn btn-gold mt-2">Back to Approvals</a>
+        </div>
+        {% else %}
+        <form method="POST">
+          <div class="mb-4">
+            <label class="form-label">Comments (Optional)</label>
+            <textarea name="comments" class="form-control" rows="3" placeholder="Add any notes..."></textarea>
+          </div>
+          <div id="rejReasonDiv" style="display:none;margin-bottom:16px">
+            <label class="form-label">Rejection Reason <span style="color:var(--accent-orange)">*</span></label>
+            <textarea name="rejection_reason" class="form-control" rows="2" placeholder="Explain the reason..."></textarea>
+          </div>
+          <div style="display:grid;gap:12px">
+            <button type="submit" name="decision" value="approve" class="btn btn-success py-3">
+              <i class="fas fa-check-circle me-2"></i>Approve Savings Entry
+            </button>
+            <button type="button" class="btn btn-danger py-3" id="rejToggle">
+              <i class="fas fa-times-circle me-2"></i>Reject Entry
+            </button>
+            <button type="submit" name="decision" value="reject" id="rejSubmit" class="btn btn-warning py-2" style="display:none">
+              <i class="fas fa-paper-plane me-2"></i>Confirm Rejection
+            </button>
+          </div>
+          <div style="background:rgba(212,168,67,0.06);border:1px solid rgba(212,168,67,0.12);border-radius:10px;padding:12px;margin-top:16px;font-size:0.8rem;color:var(--text-muted)">
+            <i class="fas fa-info-circle me-2" style="color:var(--gold)"></i>
+            Requires 2 approvals (Chairperson + Secretary). One rejection cancels the entry.
+          </div>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('rejToggle').addEventListener('click', function() {
+  document.getElementById('rejReasonDiv').style.display='block';
+  document.getElementById('rejSubmit').style.display='block';
+  this.style.display='none';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Savings Records – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-section { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+.filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 768px) { .filter-row { grid-template-columns: 1fr; } }
+.savings-table { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
+.savings-table th { background: rgba(212,168,67,0.08); border-bottom: 1px solid var(--border-light); padding: 12px 16px; font-weight: 600; font-size: 0.85rem; color: var(--text-primary); }
+.savings-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+.savings-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.status-approved { background: rgba(0,229,160,0.15); color: var(--accent-green); }
+.status-pending { background: rgba(255,125,59,0.15); color: var(--accent-orange); }
+.status-rejected { background: rgba(239,68,68,0.15); color: #ef4444; }
+.stats-card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px; text-align: center; }
+.stats-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+.stats-label { color: var(--text-muted); font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Savings Records</h1>
+    <p class="page-subtitle">Complete history of all savings contributions in the club</p>
+</div>
+
+<!-- Stats Overview -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ "{:,.0f}".format(total_stats.total or 0) }}</div>
+            <div class="stats-label">Total Savings (UGX)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ "{:,.0f}".format(total_stats.count or 0) }}</div>
+            <div class="stats-label">Total Transactions</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ savings|length }}</div>
+            <div class="stats-label">Filtered Results</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ "{:,.0f}".format(filtered_total) }}</div>
+            <div class="stats-label">Filtered Amount (UGX)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-section">
+    <h6 class="section-title mb-3"><span class="gold-dot"></span>Filter & Search</h6>
+    <form method="GET" class="mb-0">
+        <div class="filter-row">
+            <div>
+                <label class="form-label">Member Name/ID</label>
+                <input type="text" name="member" class="form-control" placeholder="Search by name or ID" value="{{ filters.member }}">
+            </div>
+            <div>
+                <label class="form-label">Transaction ID</label>
+                <input type="text" name="transaction_id" class="form-control" placeholder="Search transaction" value="{{ filters.transaction_id }}">
+            </div>
+            <div>
+                <label class="form-label">Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+            </div>
+            <div>
+                <label class="form-label">Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+            </div>
+            <div>
+                <label class="form-label">Min Amount</label>
+                <input type="number" name="min_amount" class="form-control" step="0.01" min="0" placeholder="Min UGX" value="{{ filters.min_amount }}">
+            </div>
+            <div>
+                <label class="form-label">Max Amount</label>
+                <input type="number" name="max_amount" class="form-control" step="0.01" min="0" placeholder="Max UGX" value="{{ filters.max_amount }}">
+            </div>
+            <div>
+                <label class="form-label">Year</label>
+                <select name="year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Month</label>
+                <select name="month" class="form-select">
+                    <option value="">All Months</option>
+                    <option value="01" {% if filters.month == '01' %}selected{% endif %}>January</option>
+                    <option value="02" {% if filters.month == '02' %}selected{% endif %}>February</option>
+                    <option value="03" {% if filters.month == '03' %}selected{% endif %}>March</option>
+                    <option value="04" {% if filters.month == '04' %}selected{% endif %}>April</option>
+                    <option value="05" {% if filters.month == '05' %}selected{% endif %}>May</option>
+                    <option value="06" {% if filters.month == '06' %}selected{% endif %}>June</option>
+                    <option value="07" {% if filters.month == '07' %}selected{% endif %}>July</option>
+                    <option value="08" {% if filters.month == '08' %}selected{% endif %}>August</option>
+                    <option value="09" {% if filters.month == '09' %}selected{% endif %}>September</option>
+                    <option value="10" {% if filters.month == '10' %}selected{% endif %}>October</option>
+                    <option value="11" {% if filters.month == '11' %}selected{% endif %}>November</option>
+                    <option value="12" {% if filters.month == '12' %}selected{% endif %}>December</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="approved" {% if filters.status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="rejected" {% if filters.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Newest First</option>
+                    <option value="date_asc" {% if filters.sort == 'date_asc' %}selected{% endif %}>Oldest First</option>
+                    <option value="amount_desc" {% if filters.sort == 'amount_desc' %}selected{% endif %}>Highest Amount</option>
+                    <option value="amount_asc" {% if filters.sort == 'amount_asc' %}selected{% endif %}>Lowest Amount</option>
+                    <option value="member_asc" {% if filters.sort == 'member_asc' %}selected{% endif %}>Member A-Z</option>
+                    <option value="member_desc" {% if filters.sort == 'member_desc' %}selected{% endif %}>Member Z-A</option>
+                    <option value="status_asc" {% if filters.sort == 'status_asc' %}selected{% endif %}>Status A-Z</option>
+                    <option value="status_desc" {% if filters.sort == 'status_desc' %}selected{% endif %}>Status Z-A</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-gold">
+                <i class="fas fa-search me-2"></i>Apply Filters
+            </button>
+            <a href="{{ url_for('admin_savings_records') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>Clear Filters
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Savings Table -->
+<div class="savings-table">
+    {% if savings %}
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Amount (UGX)</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Transaction</th>
+                    <th>Recorded By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in savings %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;color:var(--text-primary)">{{ s.first_name }} {{ s.last_name }}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted)">#{{ s.member_code }}</div>
+                    </td>
+                    <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">
+                        {{ "{:,.0f}".format(s.amount) }}
+                    </td>
+                    <td style="color:var(--text-secondary)">{{ s.date }}</td>
+                    <td style="color:var(--text-muted)">{{ s.description or '—' }}</td>
+                    <td>
+                        <span class="status-badge status-{{ s.status }}">
+                            {{ s.status|capitalize }}
+                        </span>
+                    </td>
+                    <td style="font-family:monospace;font-size:0.8rem;color:var(--text-secondary)">
+                        {{ s.transaction_id or '—' }}
+                    </td>
+                    <td style="color:var(--text-muted);font-size:0.8rem">
+                        {{ recorders.get(s.savings_id, '—') }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding:60px;text-align:center;color:var(--text-muted)">
+        <i class="fas fa-search fa-3x mb-3" style="opacity:0.3"></i>
+        <h5>No savings records found</h5>
+        <p>Try adjusting your filters or check if there are any savings in the system.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

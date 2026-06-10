@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Review Withdrawal – Laysco2009{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{{ url_for('withdrawal_approvals') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  <div>
+    <h1 class="page-title">Review Withdrawal Request</h1>
+    <p class="page-subtitle">Withdrawal ID #{{ withdrawal.withdrawal_id }}</p>
+  </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+  <div class="col-md-5">
+    <div class="card mb-4">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Request Details</h6></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <div class="avatar-sm" style="width:46px;height:46px;font-size:1rem">{{ withdrawal.first_name[0] }}{{ withdrawal.last_name[0] }}</div>
+          <div>
+            <div style="font-weight:700">{{ withdrawal.first_name }} {{ withdrawal.last_name }}</div>
+            <div style="color:var(--text-muted);font-size:0.8rem">Withdrawal Request</div>
+          </div>
+        </div>
+        <div style="text-align:center;background:rgba(255,125,59,0.08);border:1px solid rgba(255,125,59,0.15);border-radius:12px;padding:20px;margin-bottom:16px">
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px">WITHDRAWAL AMOUNT</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--accent-orange)">UGX {{ "{:,.0f}".format(withdrawal.amount) }}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">{{ withdrawal.request_date }}</div>
+        </div>
+        <div style="font-size:0.82rem">
+          <div style="color:var(--text-muted);margin-bottom:4px">Reason:</div>
+          <p style="color:var(--text-secondary);background:rgba(255,255,255,0.03);border-radius:8px;padding:10px;margin:0">{{ withdrawal.reason or 'No reason provided' }}</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:0.82rem">
+          <span style="color:var(--text-muted)">Status</span>
+          <span class="badge badge-pending">{{ withdrawal.status|capitalize }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Your Decision</h6></div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Comments</label>
+            <textarea name="comments" class="form-control" rows="3" placeholder="Add any notes..."></textarea>
+          </div>
+          <div id="rej2Div" style="display:none;margin-bottom:16px">
+            <label class="form-label">Rejection Reason <span style="color:var(--accent-orange)">*</span></label>
+            <textarea name="rejection_reason" class="form-control" rows="2" placeholder="Reason for rejection..."></textarea>
+          </div>
+          <div style="display:grid;gap:10px">
+            <button type="submit" name="decision" value="approve" class="btn btn-success py-3">
+              <i class="fas fa-check-circle me-2"></i>Approve Withdrawal
+            </button>
+            <button type="button" class="btn btn-danger py-3" id="rej2Toggle">
+              <i class="fas fa-times-circle me-2"></i>Reject Request
+            </button>
+            <button type="submit" name="decision" value="reject" id="rej2Submit" class="btn btn-warning py-2" style="display:none">
+              <i class="fas fa-paper-plane me-2"></i>Confirm Rejection
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('rej2Toggle').addEventListener('click', function() {
+  document.getElementById('rej2Div').style.display='block';
+  document.getElementById('rej2Submit').style.display='block';
+  this.style.display='none';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}{{ member.first_name }} {{ member.last_name }} – Laysco2009{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('view_member_status') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    <div>
+        <h1 class="page-title">{{ member.first_name }} {{ member.last_name }}</h1>
+        <p class="page-subtitle">Member ID #{{ member.member_id }} · Account Details</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile card -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center py-4">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:2rem;color:var(--navy);margin:0 auto 16px">
+                    {{ member.first_name[0] }}{{ member.last_name[0] }}
+                </div>
+                <h5 style="font-family:'Space Grotesk',sans-serif;font-weight:700">{{ member.first_name }} {{ member.last_name }}</h5>
+                <div class="d-flex gap-2 justify-content-center mt-2 mb-3">
+                    <span class="badge {% if member.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">{{ member.status|capitalize }}</span>
+                    <span class="badge" style="background:rgba(139,92,246,0.15);color:#A78BFA">{{ member.role|capitalize }}</span>
+                </div>
+                <div style="text-align:left;background:rgba(255,255,255,0.03);border-radius:12px;padding:14px">
+                    <div style="display:flex;gap:8px;margin-bottom:10px;font-size:0.825rem">
+                        <i class="fas fa-envelope mt-1" style="color:var(--text-muted);width:16px"></i>
+                        <span style="color:var(--text-secondary);word-break:break-all">{{ member.email }}</span>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-bottom:10px;font-size:0.825rem">
+                        <i class="fas fa-phone mt-1" style="color:var(--text-muted);width:16px"></i>
+                        <span style="color:var(--text-secondary)">{{ member.phone }}</span>
+                    </div>
+                    <div style="display:flex;gap:8px;font-size:0.825rem">
+                        <i class="fas fa-calendar mt-1" style="color:var(--text-muted);width:16px"></i>
+                        <span style="color:var(--text-secondary)">Joined {{ member.date_joined }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="card mb-4">
+            <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Financial Summary</h6></div>
+            <div class="card-body">
+                <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+                    <span style="color:var(--text-muted);font-size:0.825rem">Total Savings</span>
+                    <span style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">UGX {{ "{:,.0f}".format(total_approved) }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+                    <span style="color:var(--text-muted);font-size:0.825rem">Loan Eligibility</span>
+                    <span style="color:var(--accent-green);font-weight:700;font-family:'Space Grotesk',sans-serif">UGX {{ "{:,.0f}".format(loan_eligibility) }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:10px 0">
+                    <span style="color:var(--text-muted);font-size:0.825rem">Outstanding Loans</span>
+                    <span style="color:var(--accent-orange);font-weight:700;font-family:'Space Grotesk',sans-serif">UGX {{ "{:,.0f}".format(total_active_loans) }}</span>
+                </div>
+                {% if total_active_loans > 0 %}
+                <div style="margin-top:12px;background:rgba(255,125,59,0.08);border:1px solid rgba(255,125,59,0.2);border-radius:10px;padding:12px;font-size:0.82rem;color:var(--accent-orange)">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Not Eligible for loan until all outstanding loan is cleared!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Admin Actions -->
+        <div class="card">
+            <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Admin Actions</h6></div>
+            <div class="card-body d-grid gap-2">
+                <a href="{{ url_for('member_password_reset') }}" class="btn btn-secondary">
+                    <i class="fas fa-key me-2"></i>Reset Password
+                </a>
+                {% if member.status == 'active' %}
+                <form method="POST" action="{{ url_for('member_deactivate', member_id=member.member_id) }}" onsubmit="return confirm('Deactivate this member?')">
+                    <button type="submit" class="btn btn-danger w-100"><i class="fas fa-ban me-2"></i>Deactivate Member</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('member_activate', member_id=member.member_id) }}">
+                    <button type="submit" class="btn btn-success w-100"><i class="fas fa-check me-2"></i>Activate Member</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Tabs -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs" style="border:none;gap:4px" id="memberTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#savingsTab"
+                            style="background:rgba(212,168,67,0.12);color:var(--gold-light);border:1px solid rgba(212,168,67,0.2);border-radius:8px;font-size:0.825rem;font-weight:600;padding:6px 16px">
+                            <i class="fas fa-coins me-1"></i>Savings ({{ savings|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#loansTab"
+                            style="background:rgba(255,255,255,0.04);color:var(--text-secondary);border:1px solid var(--border-light);border-radius:8px;font-size:0.825rem;font-weight:600;padding:6px 16px">
+                            <i class="fas fa-hand-holding-usd me-1"></i>Loans ({{ loans|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#feesTab"
+                            style="background:rgba(255,255,255,0.04);color:var(--text-secondary);border:1px solid var(--border-light);border-radius:8px;font-size:0.825rem;font-weight:600;padding:6px 16px">
+                            <i class="fas fa-receipt me-1"></i>Fees ({{ fees|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#finesTab"
+                            style="background:rgba(255,255,255,0.04);color:var(--text-secondary);border:1px solid var(--border-light);border-radius:8px;font-size:0.825rem;font-weight:600;padding:6px 16px">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Fines ({{ fines|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#withdrawalsTab"
+                            style="background:rgba(255,255,255,0.04);color:var(--text-secondary);border:1px solid var(--border-light);border-radius:8px;font-size:0.825rem;font-weight:600;padding:6px 16px">
+                            <i class="fas fa-money-bill-wave me-1"></i>Withdrawals
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="tab-content" id="memberTabsContent">
+                <!-- Savings -->
+                <div class="tab-pane fade show active" id="savingsTab">
+                    {% if session.role in ['chairperson', 'treasurer', 'secretary'] %}
+                    <div class="d-flex justify-content-end mb-3">
+                        <a href="{{ url_for('record_savings', member_id=member.member_id) }}" class="btn btn-sm btn-gold">
+                            <i class="fas fa-plus me-1"></i> Add New Saving
+                        </a>
+                    </div>
+                    {% endif %}
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Date</th><th>Amount (UGX)</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                            {% for s in savings %}
+                            <tr>
+                                <td style="color:var(--text-secondary)">{{ s.date }}</td>
+                                <td style="color:var(--gold-light);font-weight:600">{{ "{:,.0f}".format(s.amount) }}</td>
+                                <td style="color:var(--text-muted)">{{ s.description or '—' }}</td>
+                                <td><span class="badge {% if s.status=='approved' %}badge-approved{% elif s.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ s.status|capitalize }}</span></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ url_for('edit_savings', savings_id=s.savings_id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <form method="POST" action="{{ url_for('delete_savings', savings_id=s.savings_id) }}" onsubmit="return confirm('Remove this savings entry?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:32px">No savings records</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Loans -->
+                <div class="tab-pane fade" id="loansTab">
+                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                        <span style="font-size:0.9rem;color:var(--text-secondary)">Total: {{ loans|length }} record(s)</span>
+                        <a href="{{ url_for('add_loan', member_id=member.member_id) }}" class="btn btn-sm btn-gold">
+                            <i class="fas fa-plus me-1"></i>Add New Loan
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0" style="font-size:0.85rem">
+                            <thead><tr><th>Date</th><th>Principal (UGX)</th><th>Total Amount (UGX)</th><th>Outstanding (UGX)</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                            {% for l in loans %}
+                            <tr>
+                                <td style="color:var(--text-secondary)">{{ l.date_issued }}</td>
+                                <td style="color:var(--accent-green);font-weight:600">{{ "{:,.0f}".format(l.amount_taken or l.amount) }}</td>
+                                <td style="color:var(--gold-light);font-weight:600">{{ "{:,.0f}".format(l.amount) }}</td>
+                                <td style="color:{% if l.outstanding > 0 %}var(--accent-orange){% else %}var(--accent-green){% endif %};font-weight:600">{{ "{:,.0f}".format(l.outstanding) }}</td>
+                                <td style="color:var(--text-secondary)">{{ l.due_date }}</td>
+                                <td><span class="badge {% if l.status=='active' %}badge-active{% elif l.status=='pending' %}badge-pending{% elif l.status=='cleared' %}badge-approved{% else %}badge-rejected{% endif %}">{{ l.status|capitalize }}</span></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ url_for('edit_loan', loan_id=l.loan_id) }}" class="btn btn-sm btn-outline-warning" title="Edit loan">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{{ url_for('loan_repayments', loan_id=l.loan_id) }}" class="btn btn-sm btn-outline-info" title="Repayment history">
+                                            <i class="fas fa-history"></i>
+                                        </a>
+                                        {% if l.status != 'cleared' %}
+                                        <a href="{{ url_for('record_loan_repayment', loan_id=l.loan_id) }}" class="btn btn-sm btn-outline-success" title="Record repayment">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                        {% endif %}
+                                        <form method="POST" action="{{ url_for('delete_loan', loan_id=l.loan_id) }}" onsubmit="return confirm('Delete this loan record?')" style="display:inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete loan">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px">No loan records</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Fees -->
+                <div class="tab-pane fade" id="feesTab">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Date</th><th>Type</th><th>Amount (UGX)</th><th>Receipt</th></tr></thead>
+                            <tbody>
+                            {% for f in fees %}
+                            <tr>
+                                <td style="color:var(--text-secondary)">{{ f.date_paid }}</td>
+                                <td style="color:var(--text-primary)">{{ f.fee_type|capitalize }}</td>
+                                <td style="color:var(--gold-light);font-weight:600">{{ "{:,.0f}".format(f.amount) }}</td>
+                                <td style="color:var(--text-muted);font-size:0.78rem">{{ f.receipt_no or '—' }}</td>
+                            </tr>
+                            {% else %}<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">No fee records</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Fines -->
+                <div class="tab-pane fade" id="finesTab">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Date</th><th>Amount (UGX)</th><th>Description</th><th>Actions</th></tr></thead>
+                            <tbody>
+                            {% for f in fines %}
+                            <tr>
+                                <td style="color:var(--text-secondary)">{{ f.date_paid }}</td>
+                                <td style="color:var(--danger);font-weight:600">{{ "{:,.0f}".format(f.amount) }}</td>
+                                <td style="color:var(--text-primary)">{{ f.description }}</td>
+                                <td><a href="{{ url_for('edit_fine', fine_id=f.fine_id) }}" class="btn btn-sm btn-outline-danger">Edit</a></td>
+                            </tr>
+                            {% else %}<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">No fine records</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Withdrawals -->
+                <div class="tab-pane fade" id="withdrawalsTab">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Date</th><th>Amount (UGX)</th><th>Reason</th><th>Status</th></tr></thead>
+                            <tbody>
+                            {% for w in withdrawals %}
+                            <tr>
+                                <td style="color:var(--text-secondary)">{{ w.request_date }}</td>
+                                <td style="color:var(--gold-light);font-weight:600">{{ "{:,.0f}".format(w.amount) }}</td>
+                                <td style="color:var(--text-muted)">{{ w.reason or '—' }}</td>
+                                <td><span class="badge {% if w.status=='approved' %}badge-approved{% elif w.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ w.status|capitalize }}</span></td>
+                            </tr>
+                            {% else %}<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">No withdrawal records</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Active tab styling on click
+document.querySelectorAll('[data-bs-toggle="tab"]').forEach(btn => {
+    btn.addEventListener('shown.bs.tab', function() {
+        document.querySelectorAll('[data-bs-toggle="tab"]').forEach(b => {
+            b.style.background = 'rgba(255,255,255,0.04)';
+            b.style.color = 'var(--text-secondary)';
+            b.style.borderColor = 'var(--border-light)';
+        });
+        this.style.background = 'rgba(212,168,67,0.12)';
+        this.style.color = 'var(--gold-light)';
+        this.style.borderColor = 'rgba(212,168,67,0.2)';
+    });
+});
+</script>
+{% endblock %}

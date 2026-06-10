@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}My Statement – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    .sidebar, .navbar, .app-footer, .btn, .no-print { display: none !important; }
+    .main-content { margin: 0 !important; padding: 20px !important; }
+    body, .card { background: white !important; color: black !important; }
+    .stat-card-gold, .stat-card-green, .stat-card-orange, .stat-card-cyan { background: #f8f9fa !important; border: 1px solid #ddd !important; }
+    .stat-value, .stat-label { color: black !important; }
+    .table { color: black !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="page-title">Financial Statement</h1>
+        <p class="page-subtitle">{{ member.first_name }} {{ member.last_name }} · Member #{{ member.member_id }}</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-gold no-print">
+        <i class="fas fa-print me-2"></i>Print Statement
+    </button>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-green p-3">
+            <div class="stat-icon" style="background:rgba(0,229,160,0.12)">
+                <i class="fas fa-coins" style="color:var(--accent-green)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-green);font-size:1.3rem">{{ "{:,.0f}".format(total_approved) }}</div>
+            <div class="stat-label">Total Savings (UGX)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-gold p-3">
+            <div class="stat-icon" style="background:rgba(212,168,67,0.12)">
+                <i class="fas fa-piggy-bank" style="color:var(--gold)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--gold-light);font-size:1.3rem">{{ "{:,.0f}".format(savings|sum(attribute='amount') if savings else 0) }}</div>
+            <div class="stat-label">All Savings (UGX)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-orange p-3">
+            <div class="stat-icon" style="background:rgba(255,125,59,0.12)">
+                <i class="fas fa-hand-holding-usd" style="color:var(--accent-orange)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-orange);font-size:1.3rem">{{ loans|selectattr('status','equalto','active')|list|length }}</div>
+            <div class="stat-label">Active Loans</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-cyan p-3">
+            <div class="stat-icon" style="background:rgba(0,212,255,0.12)">
+                <i class="fas fa-calendar" style="color:var(--accent-cyan)"></i>
+            </div>
+            <div class="stat-value" style="color:var(--accent-cyan);font-size:1rem">{{ member.date_joined }}</div>
+            <div class="stat-label">Member Since</div>
+        </div>
+    </div>
+</div>
+
+<!-- Savings Table -->
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="section-title"><span class="gold-dot"></span>Savings History</h6>
+        <span style="font-size:0.75rem;color:var(--text-muted)">{{ savings|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>#</th><th>Date</th><th>Amount (UGX)</th><th>Balance After</th><th>Description</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+            {% for s in savings %}
+            <tr>
+                <td style="color:var(--text-muted);font-size:0.78rem">{{ loop.index }}</td>
+                <td style="color:var(--text-secondary)">{{ s.date }}</td>
+                <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">{{ "{:,.0f}".format(s.amount) }}</td>
+                <td style="color:var(--text-secondary)">{{ "{:,.0f}".format(s.balance_after) }}</td>
+                <td style="color:var(--text-muted)">{{ s.description or '—' }}</td>
+                <td><span class="badge {% if s.status=='approved' %}badge-approved{% elif s.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ s.status|capitalize }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted)">
+                <i class="fas fa-coins fa-2x mb-2 d-block" style="opacity:0.3"></i>No savings records yet
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Loans Table -->
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="section-title"><span class="gold-dot"></span>Loan History</h6>
+        <span style="font-size:0.75rem;color:var(--text-muted)">{{ loans|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>Date Issued</th><th>Amount (UGX)</th><th>Outstanding</th><th>Due Date</th><th>Purpose</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+            {% for l in loans %}
+            <tr>
+                <td style="color:var(--text-secondary)">{{ l.date_issued }}</td>
+                <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">{{ "{:,.0f}".format(l.amount) }}</td>
+                <td style="color:{% if l.status=='active' %}var(--accent-orange){% else %}var(--text-muted){% endif %};font-weight:600">{{ "{:,.0f}".format(l.outstanding) }}</td>
+                <td style="color:var(--text-secondary)">{{ l.due_date }}</td>
+                <td style="color:var(--text-muted)">{{ l.purpose or 'General' }}</td>
+                <td><span class="badge {% if l.status=='active' %}badge-active{% elif l.status=='cleared' %}badge-approved{% elif l.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ l.status|capitalize }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted)">
+                <i class="fas fa-hand-holding-usd fa-2x mb-2 d-block" style="opacity:0.3"></i>No loan history
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Repayments -->
+{% if repayments is defined and repayments %}
+<div class="card">
+    <div class="card-header">
+        <h6 class="section-title"><span class="gold-dot"></span>Loan Repayments</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Date</th><th>Amount (UGX)</th><th>Description</th></tr></thead>
+            <tbody>
+            {% for r in repayments %}
+            <tr>
+                <td style="color:var(--text-secondary)">{{ r.date }}</td>
+                <td style="color:var(--accent-green);font-weight:700">{{ "{:,.0f}".format(r.amount) }}</td>
+                <td style="color:var(--text-muted)">{{ r.description or 'Loan repayment' }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

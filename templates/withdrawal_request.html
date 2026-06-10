@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Request Withdrawal – Laysco2009{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="mb-4">
+            <h1 class="page-title">Request Withdrawal</h1>
+            <p class="page-subtitle">Submit a request to withdraw funds from your savings</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h6 class="section-title"><span class="gold-dot"></span>Withdrawal Details</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Amount (UGX)</label>
+                        <div style="position:relative">
+                            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem;font-weight:600">UGX</span>
+                            <input type="number" name="amount" class="form-control" style="padding-left:52px" placeholder="Enter amount" min="1" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Reason for Withdrawal</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="Briefly explain the reason for this withdrawal..." required></textarea>
+                    </div>
+                    <div style="background:rgba(255,125,59,0.07);border:1px solid rgba(255,125,59,0.15);border-radius:10px;padding:12px;margin-bottom:20px;font-size:0.8rem;color:var(--text-secondary)">
+                        <i class="fas fa-info-circle me-2" style="color:var(--accent-orange)"></i>
+                        Withdrawal requests require approval from the club administrators before processing.
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

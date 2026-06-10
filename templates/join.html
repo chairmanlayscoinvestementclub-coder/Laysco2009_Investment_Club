@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Join Laysco2009 Investment Club{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="min-height:calc(100vh - 120px);align-items:center">
+    <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+            <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--accent-green),#00A070);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--navy)">
+                <i class="fas fa-users"></i>
+            </div>
+            <h1 class="page-title">Join Our Club</h1>
+            <p class="page-subtitle">Submit a request to become a member of Laysco2009 Investment Club</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h6 class="section-title"><span class="gold-dot"></span>Membership Request</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3 mb-3">
+                        <div class="col">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" placeholder="John" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" placeholder="Doe" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="+256 700 000000" required>
+                    </div>
+                    <div style="background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.15);border-radius:10px;padding:13px;margin-bottom:20px;font-size:0.8rem;color:var(--text-secondary)">
+                        <i class="fas fa-info-circle me-2" style="color:var(--accent-green)"></i>
+                        Your request will be reviewed by the admin team. You'll receive your login credentials once approved. A joining fee of <strong style="color:var(--gold-light)">UGX 25,000</strong> applies.
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 py-3">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Join Request
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div style="text-align:center;margin-top:16px;color:var(--text-muted);font-size:0.85rem">
+            Already a member? <a href="{{ url_for('login') }}" style="color:var(--gold-light);text-decoration:none;font-weight:600">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

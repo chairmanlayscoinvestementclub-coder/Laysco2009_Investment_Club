@@ -1,0 +1,69 @@
+/* Laysco2009 Investment Club - Main Stylesheet */
+/* All core styles are in base.html :root and style blocks */
+
+/* Additional component styles */
+.withdrawal-request-form .form-control:focus,
+.loan-form .form-control:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212,168,67,0.1);
+}
+
+/* Print styles */
+@media print {
+    .sidebar, .navbar, .app-footer, .btn, .no-print, .alert { display: none !important; }
+    .main-content { margin: 0 !important; padding: 20px !important; }
+    body { background: white !important; color: black !important; }
+    .card { background: white !important; border: 1px solid #ddd !important; color: black !important; }
+    .table { color: black !important; }
+    .table thead th { background: #f5f5f5 !important; color: #333 !important; }
+    .stat-value, .stat-label { color: black !important; }
+}
+
+/* Navbar toggler icon */
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(240, 244, 255, 0.75)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* Focus-visible for accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* Smooth transitions everywhere */
+*, *::before, *::after {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 0.15s;
+    transition-timing-function: ease;
+}
+
+/* Override transition for specific elements */
+.sidebar-link { transition: all 0.2s !important; }
+.btn { transition: all 0.2s !important; }
+.card { transition: box-shadow 0.2s !important; }
+
+/* Loading states */
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Responsive table wrapper */
+.table-responsive {
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* Modal backdrop */
+.modal-backdrop { backdrop-filter: blur(4px); }
+.modal-backdrop.show { opacity: 0.7; }
+
+/* Select2 or native select styling */
+select option:checked {
+    background: var(--navy-card);
+}
+
+/* Code tags */
+code {
+    background: rgba(212,168,67,0.1);
+    color: var(--gold-light);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}

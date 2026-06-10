@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Loan Repayments – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Repayment History for Loan #{{ loan.loan_id }}</h1>
+    <p class="page-subtitle">Member: {{ loan.first_name }} {{ loan.last_name }} · Outstanding: UGX {{ "{:,.0f}".format(loan.outstanding) }}</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if repayments %}
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Date</th><th>Amount (UGX)</th><th>Type</th><th>Receipt</th><th>Description</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for r in repayments %}
+                <tr>
+                    <td style="color:var(--text-secondary)">{{ r.date }}</td>
+                    <td style="color:var(--gold-light);font-weight:600">{{ "{:,.0f}".format(r.amount) }}</td>
+                    <td>{{ r.type }}</td>
+                    <td style="color:var(--text-muted)">{{ r.receipt_no or '—' }}</td>
+                    <td style="color:var(--text-muted)">{{ r.description or '—' }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_repayment', repayment_id=r.repayment_id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding:40px;text-align:center;color:var(--text-muted)">
+            <h5>No repayment records for this loan</h5>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('member_details', member_id=loan.member_id) }}" class="btn btn-secondary">Back to Member</a>
+</div>
+
+{% endblock %}

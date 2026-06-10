@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Laysco2009 Investment Club{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root {
+            --gold: #D4A843;
+            --gold-light: #F0C96B;
+            --gold-dark: #A8822B;
+            --navy: #0B1437;
+            --navy-2: #111B47;
+            --navy-3: #162054;
+            --navy-card: #1A2660;
+            --navy-light: #1E2E72;
+            --accent-cyan: #00D4FF;
+            --accent-green: #00E5A0;
+            --accent-orange: #FF7D3B;
+            --accent-purple: #8B5CF6;
+            --text-primary: #F0F4FF;
+            --text-secondary: #8B9CC8;
+            --text-muted: #5A6A9A;
+            --border: rgba(212,168,67,0.15);
+            --border-light: rgba(255,255,255,0.06);
+            --shadow: 0 4px 24px rgba(0,0,0,0.4);
+            --shadow-gold: 0 4px 24px rgba(212,168,67,0.2);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--navy); color: var(--text-primary); min-height: 100vh; }
+        .navbar { background: linear-gradient(135deg, var(--navy-2) 0%, var(--navy-3) 100%); border-bottom: 1px solid var(--border); padding: 0.75rem 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+        .navbar-brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.4rem; color: var(--gold) !important; letter-spacing: -0.5px; text-decoration: none; display: flex; align-items: center; }
+        .brand-icon { display: inline-flex; width: 36px; height: 36px; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); border-radius: 10px; align-items: center; justify-content: center; margin-right: 10px; color: var(--navy) !important; font-size: 1rem; }
+        .nav-link { color: var(--text-secondary) !important; font-weight: 500; font-size: 0.875rem; padding: 0.5rem 0.85rem !important; border-radius: 8px; transition: all 0.2s; }
+        .nav-link:hover { color: var(--text-primary) !important; background: rgba(255,255,255,0.06); }
+        .nav-user-badge { display: flex; align-items: center; gap: 8px; background: rgba(212,168,67,0.1); border: 1px solid var(--border); border-radius: 50px; padding: 5px 14px 5px 8px; cursor: pointer; }
+        .nav-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: var(--navy); flex-shrink: 0; }
+        .nav-user-name { color: var(--text-primary); font-size: 0.85rem; font-weight: 600; }
+        .dropdown-menu { background: var(--navy-2); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 6px; }
+        .dropdown-item { color: var(--text-secondary); border-radius: 8px; padding: 8px 12px; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; }
+        .dropdown-item:hover { background: rgba(212,168,67,0.1); color: var(--gold-light); }
+        .dropdown-divider { border-color: var(--border-light); }
+        .navbar-toggler { border: 1px solid var(--border); background: transparent; }
+        .sidebar { width: 260px; background: var(--navy-2); border-right: 1px solid var(--border); position: fixed; top: 62px; bottom: 0; overflow-y: auto; padding: 20px 12px; z-index: 100; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .sidebar-section-label { color: var(--text-muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 12px 12px 6px; }
+        .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+        .sidebar-link:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+        .sidebar-link.active { background: linear-gradient(135deg, rgba(212,168,67,0.15) 0%, rgba(212,168,67,0.05) 100%); color: var(--gold-light); border: 1px solid rgba(212,168,67,0.2); }
+        .sidebar-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; flex-shrink: 0; background: rgba(255,255,255,0.04); }
+        .sidebar-link.active .sidebar-icon { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); color: var(--navy) !important; }
+        .main-content { margin-left: 260px; padding: 28px; min-height: calc(100vh - 62px); }
+        @media (max-width: 991px) { .sidebar { transform: translateX(-100%); } .main-content { margin-left: 0; } .sidebar.open { transform: translateX(0); } }
+        .card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .card-header { background: transparent; border-bottom: 1px solid var(--border-light); padding: 18px 22px; }
+        .card-body { padding: 22px; }
+        .stat-card { border-radius: var(--radius); padding: 22px; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-gold); }
+        .stat-card-gold { background: linear-gradient(135deg, #2A1F00 0%, #1A1200 100%); border: 1px solid rgba(212,168,67,0.3); }
+        .stat-card-cyan { background: linear-gradient(135deg, #001A22 0%, #000F1A 100%); border: 1px solid rgba(0,212,255,0.2); }
+        .stat-card-green { background: linear-gradient(135deg, #001A11 0%, #000F0A 100%); border: 1px solid rgba(0,229,160,0.2); }
+        .stat-card-orange { background: linear-gradient(135deg, #1A0A00 0%, #100600 100%); border: 1px solid rgba(255,125,59,0.2); }
+        .stat-card-purple { background: linear-gradient(135deg, #12001A 0%, #0A0010 100%); border: 1px solid rgba(139,92,246,0.2); }
+        .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: 14px; }
+        .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; line-height: 1.1; margin-bottom: 4px; }
+        .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control, .form-select { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-primary) !important; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.9rem; transition: all 0.2s; }
+        .form-control:focus, .form-select:focus { background: rgba(255,255,255,0.06); border-color: var(--gold); color: var(--text-primary) !important; box-shadow: 0 0 0 3px rgba(212,168,67,0.1); outline: none; }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+        .form-select option { background: var(--navy-2); }
+        .btn { font-weight: 600; font-size: 0.875rem; border-radius: 10px; padding: 9px 20px; transition: all 0.2s; border: none; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); color: var(--navy) !important; }
+        .btn-gold:hover { background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(212,168,67,0.3); }
+        .btn-primary { background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); border: none; color: white !important; }
+        .btn-primary:hover { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); transform: translateY(-1px); }
+        .btn-success { background: linear-gradient(135deg, #059669 0%, #047857 100%); border: none; color: white !important; }
+        .btn-danger { background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); border: none; color: white !important; }
+        .btn-warning { background: linear-gradient(135deg, var(--gold) 0%, #C47A1A 100%); border: none; color: var(--navy) !important; }
+        .btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text-secondary) !important; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.12); color: var(--text-primary) !important; }
+        .btn-outline-gold { background: transparent; border: 1px solid var(--gold); color: var(--gold) !important; }
+        .btn-outline-gold:hover { background: var(--gold); color: var(--navy) !important; }
+        .table { color: var(--text-primary); }
+        .table thead th { background: rgba(255,255,255,0.04); border-color: var(--border-light); color: var(--text-muted); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 16px; }
+        .table tbody td { border-color: var(--border-light); padding: 13px 16px; font-size: 0.875rem; vertical-align: middle; }
+        .table tbody tr:hover { background: rgba(255,255,255,0.03); }
+        .badge { font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border-radius: 50px; }
+        .badge-approved { background: rgba(0,229,160,0.15); color: var(--accent-green); }
+        .badge-pending { background: rgba(212,168,67,0.15); color: var(--gold-light); }
+        .badge-rejected { background: rgba(255,125,59,0.15); color: var(--accent-orange); }
+        .badge-active { background: rgba(0,212,255,0.15); color: var(--accent-cyan); }
+        .badge-inactive { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+        .alert { border-radius: var(--radius-sm); border: none; font-size: 0.875rem; font-weight: 500; padding: 12px 16px; }
+        .alert-success { background: rgba(0,229,160,0.1); color: var(--accent-green); border: 1px solid rgba(0,229,160,0.2); }
+        .alert-danger { background: rgba(255,125,59,0.1); color: var(--accent-orange); border: 1px solid rgba(255,125,59,0.2); }
+        .alert-warning { background: rgba(212,168,67,0.1); color: var(--gold-light); border: 1px solid rgba(212,168,67,0.2); }
+        .alert-info { background: rgba(0,212,255,0.1); color: var(--accent-cyan); border: 1px solid rgba(0,212,255,0.2); }
+        .page-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.875rem; }
+        .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; margin: 0; }
+        .gold-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; display: inline-block; }
+        .action-card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px 16px; text-align: center; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: all 0.2s; }
+        .action-card:hover { background: rgba(212,168,67,0.06); border-color: rgba(212,168,67,0.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .action-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .action-label { color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; text-align: center; line-height: 1.3; }
+        .app-footer { background: var(--navy-2); border-top: 1px solid var(--border); padding: 16px 28px; text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-left: 260px; }
+        @media (max-width:991px) { .app-footer { margin-left: 0; } .main-content { padding: 16px; } }
+        .divider { border: none; border-top: 1px solid var(--border-light); margin: 16px 0; }
+        .avatar-sm { width: 36px; height: 36px; border-radius: 50%; background: var(--navy-light); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: var(--gold); flex-shrink: 0; }
+        .progress { background: rgba(255,255,255,0.06); border-radius: 50px; height: 6px; }
+        .progress-bar { border-radius: 50px; }
+        .input-group-text { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-muted); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--navy); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .role-pill { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.5px; }
+        .role-admin { background: rgba(139,92,246,0.2); color: var(--accent-purple); }
+        .role-member { background: rgba(0,212,255,0.15); color: var(--accent-cyan); }
+        .no-sidebar .main-content { margin-left: 0 !important; }
+        .no-sidebar .app-footer { margin-left: 0 !important; display:none; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <span class="brand-icon"><i class="fas fa-chart-line"></i></span>
+                Laysco<span style="color:var(--gold-light)">2009</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <i class="fas fa-bars" style="color:var(--text-secondary)"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    {% if not session.get('user_id') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}"><i class="fas fa-home me-1"></i>Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('join') }}"><i class="fas fa-user-plus me-1"></i>Join Club</a></li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    {% if session.get('user_id') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-th-large me-1"></i>Dashboard</a></li>
+                    <li class="nav-item dropdown">
+                        <div class="nav-user-badge" data-bs-toggle="dropdown" style="cursor:pointer">
+                            <div class="nav-avatar">{{ session.get('name','U')[0].upper() }}</div>
+                            <span class="nav-user-name d-none d-md-inline">{{ session.get('name','User') }}</span>
+                            {% if session.get('role') in ['chairperson','treasurer','secretary'] %}
+                            <span class="role-pill role-admin ms-1 d-none d-md-inline">Admin</span>
+                            {% else %}
+                            <span class="role-pill role-member ms-1 d-none d-md-inline">Member</span>
+                            {% endif %}
+                            <i class="fas fa-chevron-down ms-1" style="color:var(--text-muted);font-size:0.7rem"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="fas fa-th-large me-2"></i>Dashboard</a></li>
+                            {% if session.get('role') not in ['chairperson','treasurer','secretary'] %}
+                            <li><a class="dropdown-item" href="{{ url_for('member_statement') }}"><i class="fas fa-file-invoice me-2"></i>My Statement</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{{ url_for('change_password') }}"><i class="fas fa-lock me-2"></i>Change Password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}" style="color:var(--accent-orange)"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item"><a class="btn btn-secondary btn-sm me-2" href="{{ url_for('login') }}" style="text-decoration:none">Log In</a></li>
+                    <li class="nav-item"><a class="btn btn-gold btn-sm" href="{{ url_for('join') }}" style="text-decoration:none">Join Now</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="{% if not session.get('user_id') %}no-sidebar{% endif %}">
+        {% if session.get('user_id') %}
+        <aside class="sidebar" id="sidebar">
+            {% if session.get('role') in ['chairperson','treasurer','secretary'] %}
+            <div class="sidebar-section-label">Approvals</div>
+            <a href="{{ url_for('pending_approvals') }}" class="sidebar-link {% if request.endpoint=='pending_approvals' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-hand-holding-usd" style="color:var(--accent-green)"></i></span>Loan Requests
+            </a>
+            <a href="{{ url_for('savings_approvals') }}" class="sidebar-link {% if request.endpoint=='savings_approvals' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-piggy-bank" style="color:var(--gold)"></i></span>Savings Approvals
+            </a>
+            <a href="{{ url_for('withdrawal_approvals') }}" class="sidebar-link {% if request.endpoint=='withdrawal_approvals' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-money-bill-wave" style="color:var(--accent-orange)"></i></span>Withdrawal Requests
+            </a>
+            {% if session.get('role') in ['chairperson','secretary'] %}
+            <a href="{{ url_for('approve_transaction_edits') }}" class="sidebar-link {% if request.endpoint=='approve_transaction_edits' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-edit" style="color:var(--accent-purple)"></i></span>Approve Edits
+            </a>
+            {% endif %}
+            <div class="sidebar-section-label mt-2">Members</div>
+            <a href="{{ url_for('manage_join_requests') }}" class="sidebar-link {% if request.endpoint=='manage_join_requests' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-user-clock" style="color:var(--accent-cyan)"></i></span>Join Requests
+            </a>
+            <a href="{{ url_for('view_member_status') }}" class="sidebar-link {% if request.endpoint=='view_member_status' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-users" style="color:var(--accent-green)"></i></span>All Members
+            </a>
+            <a href="{{ url_for('search_member') }}" class="sidebar-link {% if request.endpoint=='search_member' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-search" style="color:var(--gold)"></i></span>Search Member
+            </a>
+            <a href="{{ url_for('member_password_reset') }}" class="sidebar-link {% if request.endpoint=='member_password_reset' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-key" style="color:var(--accent-orange)"></i></span>Password Reset
+            </a>
+            <div class="sidebar-section-label mt-2">Transactions</div>
+            <a href="{{ url_for('record_savings') }}" class="sidebar-link {% if request.endpoint=='record_savings' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-coins" style="color:var(--gold)"></i></span>Enter Saving
+            </a>
+            <a href="{{ url_for('record_expense') }}" class="sidebar-link {% if request.endpoint=='record_expense' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-receipt" style="color:var(--accent-orange)"></i></span>Record Expense
+            </a>
+            {% if session.get('role') == 'treasurer' %}
+            <a href="{{ url_for('admin_edit_transaction') }}" class="sidebar-link {% if request.endpoint=='admin_edit_transaction' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-pencil-alt" style="color:var(--accent-cyan)"></i></span>Edit Transactions
+            </a>
+            {% endif %}
+            <hr class="divider">
+            {% if session.get('role') not in ['chairperson','treasurer','secretary'] %}
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-user" style="color:var(--accent-cyan)"></i></span>My Profile
+            </a>
+            {% endif %}
+            {% else %}
+            <div class="sidebar-section-label">My Account</div>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-th-large" style="color:var(--gold)"></i></span>Dashboard
+            </a>
+            <a href="{{ url_for('member_statement') }}" class="sidebar-link {% if request.endpoint=='member_statement' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-file-invoice" style="color:var(--accent-cyan)"></i></span>My Statement
+            </a>
+            <div class="sidebar-section-label mt-2">Actions</div>
+            <a href="{{ url_for('record_savings') }}" class="sidebar-link {% if request.endpoint=='record_savings' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-piggy-bank" style="color:var(--accent-green)"></i></span>Enter Saving
+            </a>
+            <a href="{{ url_for('apply_loan') }}" class="sidebar-link {% if request.endpoint=='apply_loan' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-hand-holding-usd" style="color:var(--gold)"></i></span>Apply for Loan
+            </a>
+            <a href="{{ url_for('request_withdrawal') }}" class="sidebar-link {% if request.endpoint=='request_withdrawal' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-money-bill-wave" style="color:var(--accent-orange)"></i></span>Withdraw Funds
+            </a>
+            <hr class="divider">
+            <a href="{{ url_for('change_password') }}" class="sidebar-link {% if request.endpoint=='change_password' %}active{% endif %}">
+                <span class="sidebar-icon"><i class="fas fa-lock" style="color:var(--text-muted)"></i></span>Change Password
+            </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="sidebar-link mt-1" style="color:var(--accent-orange)">
+                <span class="sidebar-icon"><i class="fas fa-sign-out-alt" style="color:var(--accent-orange)"></i></span>Logout
+            </a>
+        </aside>
+        {% endif %}
+
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+                    <i class="fas {% if category=='success' %}fa-check-circle{% elif category=='danger' %}fa-exclamation-circle{% elif category=='warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter:invert(1) opacity(0.6)"></button>
+                </div>
+                {% endfor %}{% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% if session.get('user_id') %}
+    <footer class="app-footer">
+        © 2025 <strong style="color:var(--gold)">Laysco2009 Investment Club</strong> · All rights reserved.
+    </footer>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

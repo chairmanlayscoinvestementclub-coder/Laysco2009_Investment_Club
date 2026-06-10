@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Search Member – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Search Member</h1>
+    <p class="page-subtitle">Find a member by name, email, or member ID</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3 align-items-end">
+                <div class="col">
+                    <label class="form-label">Search Query</label>
+                    <div style="position:relative">
+                        <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+                        <input type="text" name="search_query" class="form-control" style="padding-left:40px"
+                               placeholder="Enter name, email, or member ID..." value="{{ search_query }}" autofocus>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-gold px-4">
+                        <i class="fas fa-search me-2"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if search_query and not results %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-search fa-3x mb-3" style="color:var(--text-muted);opacity:0.4"></i>
+        <p style="color:var(--text-muted)">No members found matching "<strong style="color:var(--text-primary)">{{ search_query }}</strong>"</p>
+    </div>
+</div>
+{% elif results %}
+<div class="card">
+    <div class="card-header">
+        <h6 class="section-title"><span class="gold-dot"></span>Results ({{ results|length }} found)</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>Member</th><th>Contact</th><th>Role</th><th>Joined</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+            {% for m in results %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="avatar-sm">{{ m.first_name[0] }}{{ m.last_name[0] }}</div>
+                        <div>
+                            <div style="font-weight:600">{{ m.first_name }} {{ m.last_name }}</div>
+                            <div style="font-size:0.75rem;color:var(--gold-light)">#{{ m.member_id }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div style="font-size:0.825rem;color:var(--text-secondary)">{{ m.email }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted)">{{ m.phone }}</div>
+                </td>
+                <td>
+                    {% if m.role in ['chairperson','secretary','treasurer'] %}
+                    <span class="badge" style="background:rgba(139,92,246,0.15);color:#A78BFA">{{ m.role|capitalize }}</span>
+                    {% else %}
+                    <span class="badge badge-inactive">Member</span>
+                    {% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.825rem">{{ m.date_joined }}</td>
+                <td><span class="badge {% if m.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">{{ m.status|capitalize }}</span></td>
+                <td>
+                    <a href="{{ url_for('member_details', member_id=m.member_id) }}" class="btn btn-sm btn-gold">
+                        <i class="fas fa-eye me-1"></i>View
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

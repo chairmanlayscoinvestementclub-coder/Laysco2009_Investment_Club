@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Login – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+body { background: radial-gradient(ellipse 100% 80% at 50% 0%, rgba(212,168,67,0.07) 0%, transparent 60%), var(--navy); }
+.auth-wrapper { min-height: calc(100vh - 62px); display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+.auth-card { width: 100%; max-width: 440px; background: var(--navy-card); border: 1px solid rgba(212,168,67,0.15); border-radius: 24px; padding: 44px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.auth-logo { text-align: center; margin-bottom: 32px; }
+.auth-logo .icon-wrap { width: 64px; height: 64px; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--navy); margin: 0 auto 14px; box-shadow: 0 8px 24px rgba(212,168,67,0.3); }
+.auth-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
+.auth-subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 4px; }
+.input-wrap { position: relative; }
+.input-wrap .form-control { padding-right: 44px; }
+.input-wrap .toggle-pw { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0; font-size: 0.9rem; transition: color 0.2s; }
+.input-wrap .toggle-pw:hover { color: var(--gold); }
+.input-prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; z-index: 1; }
+.has-prefix { padding-left: 40px !important; }
+.divider-or { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 0.8rem; margin: 20px 0; }
+.divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.06); }
+.auth-footer { margin-top: 24px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+.auth-footer a { color: var(--gold-light); text-decoration: none; font-weight: 600; }
+.auth-footer a:hover { color: var(--gold); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="icon-wrap"><i class="fas fa-chart-line"></i></div>
+            <div class="auth-title">Welcome Back</div>
+            <div class="auth-subtitle">Sign in to your Laysco2009 account</div>
+        </div>
+
+        <form method="POST" id="loginForm">
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <div class="input-wrap">
+                    <i class="fas fa-envelope input-prefix"></i>
+                    <input type="email" name="email" class="form-control has-prefix" placeholder="your@email.com" required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <label class="form-label mb-0">Password</label>
+                    <a href="#forgotModal" data-bs-toggle="modal" style="font-size:0.8rem;color:var(--gold-light);text-decoration:none">Forgot password?</a>
+                </div>
+                <div class="input-wrap mt-2">
+                    <i class="fas fa-lock input-prefix"></i>
+                    <input type="password" name="password" id="loginPassword" class="form-control has-prefix" placeholder="Enter your password" required autocomplete="current-password">
+                    <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)" tabindex="-1">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold w-100 py-3">
+                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="divider-or">or</div>
+
+        <a href="{{ url_for('join') }}" class="btn btn-secondary w-100">
+            <i class="fas fa-user-plus me-2"></i>Request to Join the Club
+        </a>
+
+        <div class="auth-footer">
+            <div style="margin-top:16px;padding:12px;background:rgba(212,168,67,0.06);border-radius:10px;border:1px solid rgba(212,168,67,0.12)">
+                <i class="fas fa-info-circle me-1" style="color:var(--gold)"></i>
+                <span style="color:var(--text-secondary);font-size:0.8rem">Contact your admin if you need help accessing your account.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background:var(--navy-card);border:1px solid rgba(212,168,67,0.2);border-radius:20px">
+            <div class="modal-header" style="border-color:rgba(255,255,255,0.06)">
+                <h5 class="modal-title" style="color:var(--text-primary);font-family:'Space Grotesk',sans-serif">
+                    <i class="fas fa-key me-2" style="color:var(--gold)"></i>Password Reset
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter:invert(1) opacity(0.6)"></button>
+            </div>
+            <div class="modal-body">
+                <div style="background:rgba(212,168,67,0.08);border:1px solid rgba(212,168,67,0.15);border-radius:12px;padding:16px;text-align:center">
+                    <i class="fas fa-info-circle fa-2x mb-3" style="color:var(--gold)"></i>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;margin:0">
+                        For security, password resets are handled by the club administrator.<br><br>
+                        Please contact your <strong style="color:var(--gold-light)">Chairperson, Secretary, or Treasurer</strong> to reset your password. They can reset it directly from the admin panel.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-color:rgba(255,255,255,0.06)">
+                <button type="button" class="btn btn-gold" data-bs-dismiss="modal">Got it</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+        btn.style.color = 'var(--gold)';
+    } else {
+        inp.type = 'password';
+        icon.className = 'fas fa-eye';
+        btn.style.color = '';
+    }
+}
+</script>
+{% endblock %}

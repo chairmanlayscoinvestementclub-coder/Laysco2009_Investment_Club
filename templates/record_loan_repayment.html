@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Record Loan Repayment – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-money-check-alt me-2"></i>Record Loan Repayment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <small style="color:var(--text-muted)">Member</small>
+                                <div style="font-weight:600">{{ loan.first_name }} {{ loan.last_name }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small style="color:var(--text-muted)">Loan ID</small>
+                                <div style="font-weight:600">#{{ loan.loan_id }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-6">
+                                <small style="color:var(--text-muted)">Original Amount</small>
+                                <div style="font-weight:600;color:var(--gold-light)">UGX {{ "{:,.0f}".format(loan.amount) }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small style="color:var(--text-muted)">Outstanding</small>
+                                <div style="font-weight:600;color:{% if loan.outstanding > 0 %}var(--accent-orange){% else %}var(--accent-green){% endif %}">
+                                    UGX {{ "{:,.0f}".format(loan.outstanding) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if loan.outstanding <= 0 %}
+                    <div class="alert alert-success mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>This loan has been fully repaid!</strong> Outstanding balance is zero.
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Repayment Amount (UGX) <span style="color:red">*</span></label>
+                            <div style="position:relative">
+                                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem;font-weight:600">UGX</span>
+                                <input type="number" step="0.01" class="form-control" style="padding-left:52px" id="amount" name="amount" placeholder="Enter repayment amount" min="1" max="{{ loan.outstanding }}" required>
+                            </div>
+                            <small class="form-text text-muted">Maximum: UGX {{ "{:,.0f}".format(loan.outstanding) }}</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="repayment_date" class="form-label">Repayment Date <span style="color:red">*</span></label>
+                            <input type="date" class="form-control" id="repayment_date" name="repayment_date" value="{{ today }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="payment_type" class="form-label">Payment Type</label>
+                            <select class="form-control" id="payment_type" name="payment_type">
+                                <option value="partial">Partial Payment</option>
+                                <option value="full">Full Payment</option>
+                                <option value="interest">Interest Only</option>
+                            </select>
+                            <small class="form-text text-muted">Select 'Full Payment' when paying off the entire outstanding balance</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="receipt_no" class="form-label">Receipt Number (Optional)</label>
+                            <input type="text" class="form-control" id="receipt_no" name="receipt_no" placeholder="e.g. REC-001, Bank slip number">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description (Optional)</label>
+                            <input type="text" class="form-control" id="description" name="description" placeholder="e.g. Monthly installment, Final payment" value="Loan repayment">
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check me-1"></i>Record Repayment
+                            </button>
+                            <a href="{{ url_for('member_details', member_id=loan.member_id) }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

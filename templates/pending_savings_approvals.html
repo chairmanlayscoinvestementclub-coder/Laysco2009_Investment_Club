@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Savings Approvals – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="page-title">Savings Approvals</h1>
+        <p class="page-subtitle">Review and approve member savings entries</p>
+    </div>
+</div>
+
+{% if pending %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>Member</th><th>Amount (UGX)</th><th>Date</th><th>Description</th><th>Approvals</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+            {% for s in pending %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="avatar-sm">{{ s.first_name[0] }}{{ s.last_name[0] }}</div>
+                        <div>
+                            <div style="font-weight:700">{{ s.first_name }} {{ s.last_name }}</div>
+                            <div style="font-size:0.72rem;color:var(--gold-light)">#{{ s.member_id }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">{{ "{:,.0f}".format(s.amount) }}</td>
+                <td style="color:var(--text-muted);font-size:0.825rem">{{ s.date }}</td>
+                <td style="color:var(--text-muted);font-size:0.825rem">{{ s.description or '—' }}</td>
+                <td>
+                    <div style="font-size:0.78rem;color:var(--text-muted)">
+                        <span style="color:{% if s.approve_count >= 1 %}var(--accent-green){% else %}var(--text-muted){% endif %}">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
+                        {{ s.approve_count }}/2 approved
+                    </div>
+                </td>
+                <td>
+                    <a href="{{ url_for('review_savings', savings_id=s.savings_id) }}" class="btn btn-gold btn-sm">
+                        <i class="fas fa-eye me-1"></i>Review
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-check-circle fa-3x mb-3" style="color:var(--accent-green);opacity:0.5"></i>
+        <p style="color:var(--text-muted)">No pending savings awaiting approval.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

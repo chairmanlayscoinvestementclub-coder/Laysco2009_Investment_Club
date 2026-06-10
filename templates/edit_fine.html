@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Edit Fine – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Fine Record</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="member_id" value="{{ fine.member_id }}">
+                        
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Amount (UGX)</label>
+                            <input type="number" step="0.01" class="form-control" id="amount" name="amount" value="{{ fine.amount }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="date_paid" class="form-label">Date Paid</label>
+                            <input type="date" class="form-control" id="date_paid" name="date_paid" value="{{ fine.date_paid }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ fine.description }}</textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">Update</button>
+                            <a href="{{ url_for('member_details', member_id=fine.member_id) }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

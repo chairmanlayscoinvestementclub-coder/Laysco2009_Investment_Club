@@ -1,0 +1,23 @@
+services:
+  - type: web_service
+    name: laysco2009
+    env: python
+    plan: starter
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /debug-status
+    envVars:
+      - key: SECRET_KEY
+        value: "replace-with-a-strong-secret"
+      - key: FLASK_DEBUG
+        value: "False"
+      - key: DB_PATH
+        value: "/data/laysco2009.db"
+
+disks:
+  - name: data
+    sizeGb: 1
+    mountPath: /data

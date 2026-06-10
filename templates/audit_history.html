@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Audit History – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    <div>
+        <h1 class="page-title">Audit History</h1>
+        <p class="page-subtitle">Browse change history for money movement, savings edits, and admin actions.</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Member ID</label>
+                <input type="text" class="form-control" name="member_id" value="{{ filters.member_id or '' }}" placeholder="e.g. M001">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Action</label>
+                <input type="text" class="form-control" name="action" value="{{ filters.action or '' }}" placeholder="e.g. SAVINGS">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-gold">Filter</button>
+                <a href="{{ url_for('audit_history') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Recent Audit Log</h6></div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Member</th>
+                    <th>Action</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if logs %}
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.date }}</td>
+                        <td>{{ log.first_name or 'Unknown' }} {{ log.last_name or '' }}<br><small>{{ log.member_id }}</small></td>
+                        <td>{{ log.action }}</td>
+                        <td>{{ log.description }}</td>
+                        <td>{{ log.amount if log.amount is not none else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No audit records found.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

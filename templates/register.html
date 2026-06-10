@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Register – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+body { background: radial-gradient(ellipse 100% 80% at 50% 0%, rgba(0,212,255,0.05) 0%, transparent 60%), var(--navy); }
+.auth-wrapper { min-height: calc(100vh - 62px); display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+.auth-card { width: 100%; max-width: 520px; background: var(--navy-card); border: 1px solid rgba(212,168,67,0.15); border-radius: 24px; padding: 44px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.auth-logo { text-align: center; margin-bottom: 28px; }
+.auth-logo .icon-wrap { width: 60px; height: 60px; background: linear-gradient(135deg, var(--accent-green) 0%, #00A070 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--navy); margin: 0 auto 12px; }
+.auth-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; }
+.auth-subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 4px; }
+.input-wrap { position: relative; }
+.input-wrap .form-control { padding-right: 44px; }
+.input-prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem; z-index: 1; }
+.has-prefix { padding-left: 38px !important; }
+.toggle-pw { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0; font-size: 0.9rem; }
+.toggle-pw:hover { color: var(--gold); }
+.pw-rules { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 14px; margin-top: 8px; }
+.pw-rule { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 7px; margin-bottom: 4px; transition: color 0.2s; }
+.pw-rule:last-child { margin-bottom: 0; }
+.pw-rule.met { color: var(--accent-green); }
+.pw-rule i { width: 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="icon-wrap"><i class="fas fa-user-plus"></i></div>
+            <div class="auth-title">Create Account</div>
+            <div class="auth-subtitle">Join Laysco2009 Investment Club</div>
+        </div>
+
+        <form method="POST" id="registerForm">
+            <div class="form-row mb-3">
+                <div>
+                    <label class="form-label">First Name</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user input-prefix"></i>
+                        <input type="text" name="first_name" class="form-control has-prefix" placeholder="John" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">Last Name</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user input-prefix"></i>
+                        <input type="text" name="last_name" class="form-control has-prefix" placeholder="Doe" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <div class="input-wrap">
+                    <i class="fas fa-envelope input-prefix"></i>
+                    <input type="email" name="email" class="form-control has-prefix" placeholder="your@email.com" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <div class="input-wrap">
+                    <i class="fas fa-phone input-prefix"></i>
+                    <input type="tel" name="phone" class="form-control has-prefix" placeholder="+256 700 000000" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Create Password</label>
+                <div class="input-wrap">
+                    <i class="fas fa-lock input-prefix"></i>
+                    <input type="password" name="password" id="regPassword" class="form-control has-prefix" placeholder="Strong password" required oninput="checkPwStrength(this.value)">
+                    <button type="button" class="toggle-pw" onclick="togglePw('regPassword', this)" tabindex="-1">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="pw-rules mt-2">
+                    <div class="pw-rule" id="r-len"><i class="fas fa-circle-dot"></i>At least 8 characters</div>
+                    <div class="pw-rule" id="r-upper"><i class="fas fa-circle-dot"></i>One uppercase letter (A-Z)</div>
+                    <div class="pw-rule" id="r-lower"><i class="fas fa-circle-dot"></i>One lowercase letter (a-z)</div>
+                    <div class="pw-rule" id="r-num"><i class="fas fa-circle-dot"></i>One number (0-9)</div>
+                    <div class="pw-rule" id="r-special"><i class="fas fa-circle-dot"></i>One special character (!@#$%...)</div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Confirm Password</label>
+                <div class="input-wrap">
+                    <i class="fas fa-lock input-prefix"></i>
+                    <input type="password" id="confirmPw" class="form-control has-prefix" placeholder="Repeat password" required>
+                    <button type="button" class="toggle-pw" onclick="togglePw('confirmPw', this)" tabindex="-1">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="background:rgba(212,168,67,0.07);border:1px solid rgba(212,168,67,0.15);border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:0.82rem;color:var(--text-secondary)">
+                <i class="fas fa-info-circle me-2" style="color:var(--gold)"></i>
+                A joining fee of <strong style="color:var(--gold-light)">UGX 25,000</strong> will be recorded upon registration.
+            </div>
+
+            <button type="submit" class="btn btn-gold w-100 py-3">
+                <i class="fas fa-user-check me-2"></i>Create My Account
+            </button>
+        </form>
+
+        <div style="margin-top:20px;text-align:center;color:var(--text-muted);font-size:0.85rem">
+            Already a member? <a href="{{ url_for('login') }}" style="color:var(--gold-light);text-decoration:none;font-weight:600">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    icon.className = inp.type === 'text' ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+function checkPwStrength(pw) {
+    const rules = {
+        'r-len': pw.length >= 8,
+        'r-upper': /[A-Z]/.test(pw),
+        'r-lower': /[a-z]/.test(pw),
+        'r-num': /[0-9]/.test(pw),
+        'r-special': /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(pw)
+    };
+    Object.entries(rules).forEach(([id, met]) => {
+        const el = document.getElementById(id);
+        if (met) { el.classList.add('met'); el.querySelector('i').className = 'fas fa-check-circle'; }
+        else { el.classList.remove('met'); el.querySelector('i').className = 'fas fa-circle-dot'; }
+    });
+}
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const pw = document.getElementById('regPassword').value;
+    const cpw = document.getElementById('confirmPw').value;
+    if (pw !== cpw) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Loan Records – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-section { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+.filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 768px) { .filter-row { grid-template-columns: 1fr; } }
+.record-table { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
+.record-table th { background: rgba(212,168,67,0.08); border-bottom: 1px solid var(--border-light); padding: 12px 16px; font-weight: 600; font-size: 0.85rem; color: var(--text-primary); }
+.record-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+.record-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.status-active { background: rgba(0,212,255,0.12); color: var(--accent-cyan); }
+.status-pending { background: rgba(255,125,59,0.15); color: var(--accent-orange); }
+.status-cleared { background: rgba(0,229,160,0.15); color: var(--accent-green); }
+.status-overdue { background: rgba(239,68,68,0.15); color: #ef4444; }
+.stats-card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 20px; text-align: center; }
+.stats-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+.stats-label { color: var(--text-muted); font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Loan Records</h1>
+    <p class="page-subtitle">All loans from day one, with filters for member, dates, status, and amounts.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">{{ total_stats.count or 0 }}</div>
+            <div class="stats-label">Total Loan Records</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">UGX {{ "{:,.0f}".format(total_stats.total or 0) }}</div>
+            <div class="stats-label">Total Loan Amount</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">UGX {{ "{:,.0f}".format(total_stats.outstanding or 0) }}</div>
+            <div class="stats-label">Total Outstanding</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-value">UGX {{ "{:,.0f}".format(filtered_total or 0) }}</div>
+            <div class="stats-label">Filtered Outstanding</div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-section">
+    <h6 class="section-title mb-3"><span class="gold-dot"></span>Filter & Search</h6>
+    <form method="GET" class="mb-0">
+        <div class="filter-row">
+            <div>
+                <label class="form-label">Member Name/ID</label>
+                <input type="text" name="member" class="form-control" placeholder="Search by name or ID" value="{{ filters.member }}">
+            </div>
+            <div>
+                <label class="form-label">Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+            </div>
+            <div>
+                <label class="form-label">Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+            </div>
+            <div>
+                <label class="form-label">Year</label>
+                <select name="year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Month</label>
+                <select name="month" class="form-select">
+                    <option value="">All Months</option>
+                    {% for num,label in [('01','January'),('02','February'),('03','March'),('04','April'),('05','May'),('06','June'),('07','July'),('08','August'),('09','September'),('10','October'),('11','November'),('12','December')] %}
+                    <option value="{{ num }}" {% if filters.month == num %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="cleared" {% if filters.status == 'cleared' %}selected{% endif %}>Cleared</option>
+                    <option value="overdue" {% if filters.status == 'overdue' %}selected{% endif %}>Overdue</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Newest First</option>
+                    <option value="date_asc" {% if filters.sort == 'date_asc' %}selected{% endif %}>Oldest First</option>
+                    <option value="amount_desc" {% if filters.sort == 'amount_desc' %}selected{% endif %}>Largest Loan</option>
+                    <option value="amount_asc" {% if filters.sort == 'amount_asc' %}selected{% endif %}>Smallest Loan</option>
+                    <option value="outstanding_desc" {% if filters.sort == 'outstanding_desc' %}selected{% endif %}>Largest Outstanding</option>
+                    <option value="outstanding_asc" {% if filters.sort == 'outstanding_asc' %}selected{% endif %}>Smallest Outstanding</option>
+                    <option value="member_asc" {% if filters.sort == 'member_asc' %}selected{% endif %}>Member A-Z</option>
+                    <option value="member_desc" {% if filters.sort == 'member_desc' %}selected{% endif %}>Member Z-A</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-gold">
+                <i class="fas fa-search me-2"></i>Apply Filters
+            </button>
+            <a href="{{ url_for('admin_loan_records') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>Clear Filters
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card p-3">
+            <canvas id="loansChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="section-title">Quick Actions</h6>
+            <div class="d-grid gap-2 mt-2">
+                <a href="{{ url_for('admin_loan_records') }}?{{ request.query_string.decode('utf-8') }}&export=csv" class="btn btn-outline-secondary">Export CSV (Filtered)</a>
+                <a href="{{ url_for('admin_loan_records') }}" class="btn btn-secondary">Refresh</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="record-table">
+    {% if loans %}
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Loan Amount</th>
+                    <th>Outstanding</th>
+                    <th>Status</th>
+                    <th>Date Issued</th>
+                    <th>Due Date</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in loans %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;color:var(--text-primary)">{{ loan.first_name }} {{ loan.last_name }}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted)">#{{ loan.member_code }}</div>
+                    </td>
+                    <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">UGX {{ "{:,.0f}".format(loan.amount) }}</td>
+                    <td style="color:var(--accent-orange);font-weight:700;font-family:'Space Grotesk',sans-serif">UGX {{ "{:,.0f}".format(loan.outstanding) }}</td>
+                    <td><span class="status-badge status-{{ loan.status }}">{{ loan.status|capitalize }}</span></td>
+                    <td>{{ loan.date_issued }}</td>
+                    <td>{{ loan.due_date }}</td>
+                    <td>{{ loan.purpose or 'General' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding:60px;text-align:center;color:var(--text-muted)">
+        <i class="fas fa-search fa-3x mb-3" style="opacity:0.3"></i>
+        <h5>No loan records found</h5>
+        <p>Try adjusting the filters or select another period.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const months = {{ chart_months|tojson }};
+const loansData = {{ chart_loans|tojson }};
+const repaymentsData = {{ chart_repayments|tojson }};
+
+const ctx = document.getElementById('loansChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: months,
+        datasets: [
+            { label: 'Loans Issued', data: loansData, borderColor: '#D4A843', backgroundColor: 'rgba(212,168,67,0.12)', tension:0.3 },
+            { label: 'Repayments', data: repaymentsData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)', tension:0.3 }
+        ]
+    },
+    options: { responsive: true, interaction: { mode: 'index', intersect: false } }
+});
+</script>
+{% endblock %}

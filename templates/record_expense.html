@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Record Expense – Laysco2009{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="mb-4">
+      <h1 class="page-title">Record Expense</h1>
+      <p class="page-subtitle">Log a club expense to the financial records</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Expense Details</h6></div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Amount (UGX)</label>
+            <div style="position:relative">
+              <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem;font-weight:600">UGX</span>
+              <input type="number" name="amount" class="form-control" style="padding-left:52px" placeholder="0" min="1" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <input type="text" name="description" class="form-control" placeholder="e.g. Meeting venue hire, stationery..." required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select">
+              <option value="administration">Administration</option>
+              <option value="meeting">Meeting Expenses</option>
+              <option value="communication">Communication</option>
+              <option value="transport">Transport</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" value="{{ today }}" required>
+          </div>
+          <div style="background:rgba(255,125,59,0.06);border:1px solid rgba(255,125,59,0.12);border-radius:10px;padding:12px;margin-bottom:20px;font-size:0.8rem;color:var(--text-secondary)">
+            <i class="fas fa-exclamation-circle me-2" style="color:var(--accent-orange)"></i>
+            This expense will be recorded against the club account and reflected in the financial statement.
+          </div>
+          <button type="submit" class="btn btn-danger w-100 py-3">
+            <i class="fas fa-receipt me-2"></i>Record Expense
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

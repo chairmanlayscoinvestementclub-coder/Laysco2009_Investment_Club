@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}{% if is_treasurer %}Enter Saving{% else %}My Savings{% endif %} – Laysco2009{% endblock %}
+
+{% block content %}
+{% if is_treasurer %}
+<!-- ====== TREASURER VIEW ====== -->
+<div class="mb-4">
+  <h1 class="page-title">Enter Member Saving</h1>
+  <p class="page-subtitle">Record a savings deposit for a club member</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>New Savings Entry</h6></div>
+      <div class="card-body">
+        <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:0.82rem;color:var(--text-secondary)">
+          <i class="fas fa-info-circle me-2" style="color:var(--accent-cyan)"></i>
+          Savings entries recorded by administrators are credited immediately and do not require secondary approval.
+        </div>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Select Member</label>
+            <select name="member_id" class="form-select" required>
+              <option value="">— Choose member —</option>
+              {% for m in members %}
+              <option value="{{ m.member_id }}" {% if default_member_id and default_member_id == m.member_id|string %}selected{% endif %}>{{ m.first_name }} {{ m.last_name }} (#{{ m.member_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Amount (UGX)</label>
+            <div style="position:relative">
+              <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem;font-weight:600">UGX</span>
+              <input type="number" name="amount" class="form-control" style="padding-left:52px" placeholder="Enter amount" min="1" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" value="{{ today }}" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Description (Optional)</label>
+            <input type="text" name="description" class="form-control" placeholder="e.g. Monthly contribution – April 2025">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Transaction ID <span style="color:red">*</span></label>
+            <input type="text" name="transaction_id" class="form-control" placeholder="Unique transaction reference" required>
+            <small class="form-text text-muted">Must be unique across all savings entries</small>
+          </div>
+          <button type="submit" class="btn btn-gold w-100 py-3">
+            <i class="fas fa-coins me-2"></i>Enter Saving
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <!-- Recent savings entries -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="section-title"><span class="gold-dot"></span>Recent Entries</h6>
+        <a href="{{ url_for('savings_approvals') }}" class="btn btn-sm btn-outline-gold" style="font-size:0.72rem;padding:3px 10px">Pending Approvals</a>
+      </div>
+      {% if recent_savings %}
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>Member</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for s in recent_savings %}
+          <tr>
+            <td style="font-size:0.825rem;font-weight:600">{{ s.first_name }} {{ s.last_name }}</td>
+            <td style="color:var(--gold-light);font-weight:700;font-size:0.825rem">{{ "{:,.0f}".format(s.amount) }}</td>
+            <td style="color:var(--text-muted);font-size:0.78rem">{{ s.date }}</td>
+            <td><span class="badge {% if s.status=='approved' %}badge-approved{% elif s.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ s.status|capitalize }}</span></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="padding:28px;text-align:center;color:var(--text-muted);font-size:0.85rem">No recent entries</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- ====== MEMBER VIEW ====== -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="page-title">My Savings</h1>
+    <p class="page-subtitle">Record your savings contributions and view your history</p>
+  </div>
+  <div style="text-align:right">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:var(--gold-light)">UGX {{ "{:,.0f}".format(total_balance) }}</div>
+    <div style="font-size:0.75rem;color:var(--text-muted)">Total Approved</div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Record New Savings</h6></div>
+      <div class="card-body">
+        <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:0.82rem;color:var(--text-secondary)">
+          <i class="fas fa-info-circle me-2" style="color:var(--accent-cyan)"></i>
+          Your savings entries require approval from <strong style="color:var(--text-primary)">2 administrators</strong> before being credited to your account.
+        </div>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Amount (UGX)</label>
+            <div style="position:relative">
+              <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem;font-weight:600">UGX</span>
+              <input type="number" name="amount" class="form-control" style="padding-left:52px" placeholder="Enter amount" min="1" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" value="{{ today }}" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Description (Optional)</label>
+            <input type="text" name="description" class="form-control" placeholder="e.g. Monthly contribution – April 2025">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Transaction ID <span style="color:red">*</span></label>
+            <input type="text" name="transaction_id" class="form-control" placeholder="Unique transaction reference" required>
+            <small class="form-text text-muted">Must be unique across all savings entries</small>
+          </div>
+          <button type="submit" class="btn btn-gold w-100 py-3">
+            <i class="fas fa-coins me-2"></i>Record My Savings
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="section-title"><span class="gold-dot"></span>Quick Stats</h6>
+      </div>
+      <div class="card-body">
+        <div class="row text-center">
+          <div class="col-6">
+            <div style="font-size:2rem;font-weight:700;color:var(--gold-light);margin-bottom:8px">{{ pending_count }}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">Pending Approvals</div>
+          </div>
+          <div class="col-6">
+            <div style="font-size:2rem;font-weight:700;color:var(--accent-green);margin-bottom:8px">{{ savings_history|length }}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">Total Entries</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h6 class="section-title"><span class="gold-dot"></span>Savings Records</h6>
+    <span style="font-size:0.75rem;color:var(--text-muted)">{{ savings_history|length }} records</span>
+  </div>
+  {% if savings %}
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>#</th><th>Date</th><th>Amount (UGX)</th><th>Balance After</th><th>Description</th><th>Approvals</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for s in savings_history %}
+      <tr>
+        <td style="color:var(--text-muted);font-size:0.78rem">{{ loop.index }}</td>
+        <td style="color:var(--text-secondary)">{{ s.date }}</td>
+        <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif">{{ "{:,.0f}".format(s.amount) }}</td>
+        <td style="color:var(--text-secondary)">{{ "{:,.0f}".format(s.balance_after) }}</td>
+        <td style="color:var(--text-muted);font-size:0.825rem">{{ s.description or '—' }}</td>
+        <td>
+          <span style="font-size:0.78rem;color:{% if s.approvals >= 2 %}var(--accent-green){% else %}var(--text-muted){% endif %}">
+            {{ s.approvals }}/2
+          </span>
+        </td>
+        <td><span class="badge {% if s.status=='approved' %}badge-approved{% elif s.status=='pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ s.approval_status }}</span></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="padding:48px;text-align:center">
+    <i class="fas fa-piggy-bank fa-3x mb-3" style="color:var(--text-muted);opacity:0.3"></i>
+    <p style="color:var(--text-muted)">No savings recorded yet.</p>
+    <p style="color:var(--text-muted);font-size:0.85rem">Use the form above to record your first savings contribution.</p>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

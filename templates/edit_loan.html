@@ -1,0 +1,246 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Edit Loan – Laysco2009
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card">
+
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Loan
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        <!-- Amount (Total Payable) -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Total Loan Amount (UGX) - Including Interest
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                class="form-control"
+                                name="amount"
+                                value="{{ loan.amount }}"
+                                required
+                            >
+                            <small class="form-text text-muted">Total amount including interest that member must repay</small>
+
+                        </div>
+
+                        <!-- Amount Taken (Principal) -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Amount Taken (UGX) - Principal Only
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                class="form-control"
+                                name="amount_taken"
+                                value="{{ loan.amount_taken or loan.amount }}"
+                            >
+                            <small class="form-text text-muted">Actual amount borrowed without interest</small>
+
+                        </div>
+
+                        <!-- Outstanding Balance -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Outstanding Balance (UGX)
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                class="form-control"
+                                name="outstanding"
+                                value="{{ loan.outstanding }}"
+                                required
+                            >
+                            <small class="form-text text-muted">Remaining amount to be repaid</small>
+
+                        </div>
+
+                        <!-- Date Issued -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Date Issued
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                name="date_issued"
+                                value="{{ loan.date_issued }}"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Due Date -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Due Date
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                name="due_date"
+                                value="{{ loan.due_date }}"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Interest Rate -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Interest Rate (%)
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                class="form-control"
+                                name="interest_rate"
+                                value="{{ loan.interest_rate or 10 }}"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Penalty Rate -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Penalty Rate (%)
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                class="form-control"
+                                name="penalty_rate"
+                                value="{{ loan.penalty_rate or 5 }}"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Purpose
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                name="purpose"
+                                rows="3"
+                            >{{ loan.purpose or '' }}</textarea>
+
+                        </div>
+
+                        <!-- Status -->
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Status
+                            </label>
+
+                            <select
+                                class="form-control"
+                                name="status"
+                            >
+
+                                <option
+                                    value="active"
+                                    {% if loan.status == 'active' %}
+                                    selected
+                                    {% endif %}
+                                >
+                                    Active
+                                </option>
+
+                                <option
+                                    value="pending"
+                                    {% if loan.status == 'pending' %}
+                                    selected
+                                    {% endif %}
+                                >
+                                    Pending
+                                </option>
+
+                                <option
+                                    value="paid"
+                                    {% if loan.status == 'paid' %}
+                                    selected
+                                    {% endif %}
+                                >
+                                    Paid
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Hidden member_id -->
+                        <input type="hidden" name="member_id" value="{{ member_id }}">
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-gold"
+                            >
+                                <i class="fas fa-save me-1"></i>
+                                Save Changes
+                            </button>
+
+                            <a
+                                href="{{ url_for('member_details', member_id=member_id) }}"
+                                class="btn btn-secondary"
+                            >
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}All Members – Laysco2009{% endblock %}
+
+{% block extra_css %}
+<style>
+.member-card { background: var(--navy-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 18px; transition: all 0.2s; display: flex; align-items: center; gap: 14px; }
+.member-card:hover { border-color: rgba(212,168,67,0.25); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+.member-avatar { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+.member-info { flex: 1; min-width: 0; }
+.member-name { font-weight: 700; font-size: 0.925rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.member-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.filter-btn { background: rgba(255,255,255,0.04); border: 1px solid var(--border-light); color: var(--text-secondary); border-radius: 8px; padding: 6px 16px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.filter-btn.active, .filter-btn:hover { background: rgba(212,168,67,0.1); border-color: rgba(212,168,67,0.3); color: var(--gold-light); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="page-title">All Members</h1>
+        <p class="page-subtitle">Manage member accounts, status, and access</p>
+    </div>
+    <a href="{{ url_for('manage_join_requests') }}" class="btn btn-gold">
+        <i class="fas fa-user-plus me-2"></i>Join Requests
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-cyan p-3">
+            <div class="stat-value" style="color:var(--accent-cyan);font-size:1.8rem">{{ members|selectattr('status','equalto','active')|list|length }}</div>
+            <div class="stat-label">Active Members</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-orange p-3">
+            <div class="stat-value" style="color:var(--accent-orange);font-size:1.8rem">{{ members|selectattr('status','equalto','inactive')|list|length }}</div>
+            <div class="stat-label">Inactive Members</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-gold p-3">
+            <div class="stat-value" style="color:var(--gold-light);font-size:1.8rem">{{ members|selectattr('role','ne','member')|list|length }}</div>
+            <div class="stat-label">Admins</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-green p-3">
+            <div class="stat-value" style="color:var(--accent-green);font-size:1.8rem">{{ members|length }}</div>
+            <div class="stat-label">Total Registered</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter + Search -->
+<div class="filter-bar">
+    <button class="filter-btn active" onclick="filterMembers('all',this)">All ({{ members|length }})</button>
+    <button class="filter-btn" onclick="filterMembers('active',this)">Active</button>
+    <button class="filter-btn" onclick="filterMembers('inactive',this)">Inactive</button>
+    <button class="filter-btn" onclick="filterMembers('admin',this)">Admins</button>
+    <div class="ms-auto">
+        <input type="text" id="memberSearch" class="form-control" style="width:220px;font-size:0.85rem" placeholder="🔍 Search name or email...">
+    </div>
+</div>
+
+<!-- Members Grid -->
+<div class="row g-3" id="memberGrid">
+    {% for m in members %}
+    <div class="col-md-6 col-lg-4 member-item"
+         data-status="{{ m.status }}"
+         data-role="{{ m.role }}"
+         data-name="{{ m.first_name }} {{ m.last_name }}"
+         data-email="{{ m.email }}">
+        <div class="member-card">
+            <div class="member-avatar"
+                 style="background:{% if m.status=='active' %}linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.1));color:var(--accent-cyan){% else %}rgba(255,255,255,0.06);color:var(--text-muted){% endif %}">
+                {{ m.first_name[0] }}{{ m.last_name[0] }}
+            </div>
+            <div class="member-info">
+                <div class="member-name">{{ m.first_name }} {{ m.last_name }}</div>
+                <div class="member-meta">
+                    <span style="color:var(--gold-light)">#{{ m.member_id }}</span> ·
+                    {{ m.email[:24] }}{% if m.email|length > 24 %}…{% endif %}
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <span class="badge {% if m.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">
+                        {{ m.status|capitalize }}
+                    </span>
+                    {% if m.role in ['chairperson','secretary','treasurer'] %}
+                    <span class="badge" style="background:rgba(139,92,246,0.15);color:#A78BFA">{{ m.role|capitalize }}</span>
+                    {% else %}
+                    <span class="badge badge-inactive">Member</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="member-actions flex-column">
+                <a href="{{ url_for('member_details', member_id=m.member_id) }}" class="btn btn-sm btn-ghost mb-1" title="View Details">
+                    <i class="fas fa-eye"></i>
+                </a>
+                {% if m.status == 'active' %}
+                <form method="POST" action="{{ url_for('member_deactivate', member_id=m.member_id) }}" onsubmit="return confirm('Deactivate {{ m.first_name }}?')">
+                    <button type="submit" class="btn btn-sm btn-danger" title="Deactivate">
+                        <i class="fas fa-ban"></i>
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('member_activate', member_id=m.member_id) }}">
+                    <button type="submit" class="btn btn-sm btn-success" title="Activate">
+                        <i class="fas fa-check"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5" style="color:var(--text-muted)">
+        <i class="fas fa-users fa-3x mb-3" style="opacity:0.3"></i>
+        <p>No members found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterMembers(filter, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.member-item').forEach(item => {
+        let show = false;
+        if (filter === 'all') show = true;
+        else if (filter === 'active') show = item.dataset.status === 'active';
+        else if (filter === 'inactive') show = item.dataset.status === 'inactive';
+        else if (filter === 'admin') show = ['chairperson','secretary','treasurer'].includes(item.dataset.role);
+        item.style.display = show ? '' : 'none';
+    });
+}
+document.getElementById('memberSearch').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.member-item').forEach(item => {
+        const match = item.dataset.name.toLowerCase().includes(q) || item.dataset.email.toLowerCase().includes(q);
+        item.style.display = match ? '' : 'none';
+    });
+});
+
+const selectedFilter = '{{ selected_filter }}';
+if (selectedFilter && selectedFilter !== 'all') {
+    const buttonMap = {
+        active: 'Active',
+        inactive: 'Inactive',
+        admin: 'Admins'
+    };
+    const targetText = buttonMap[selectedFilter] || 'All';
+    const btn = Array.from(document.querySelectorAll('.filter-btn')).find(b => b.textContent.trim().startsWith(targetText));
+    if (btn) filterMembers(selectedFilter, btn);
+}
+</script>
+{% endblock %}

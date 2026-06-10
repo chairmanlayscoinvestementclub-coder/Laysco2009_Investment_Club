@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Invalid Savings Cleanup – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    <div>
+        <h1 class="page-title">Invalid Savings Cleanup</h1>
+        <p class="page-subtitle">Review and remove savings entries that are not labelled as savings.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h6 class="section-title"><span class="gold-dot"></span>Invalid Entry Summary</h6>
+            <p style="color:var(--text-muted);margin:0.75rem 0 0">These entries are flagged because their description is blank or does not include the word <strong>saving</strong>.</p>
+            <div class="mt-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="font-size:1.1rem;font-weight:700;color:var(--gold-light)">{{ invalid_entries|length }}</span>
+                    <form method="POST" class="d-flex gap-2">
+                        <button name="action" value="refresh_totals" type="submit" class="btn btn-outline-primary btn-sm">Refresh Totals</button>
+                        <button name="action" value="delete_all" type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete all invalid savings entries?')">Delete All</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="section-title"><span class="gold-dot"></span>Invalid Savings Entries</h6>
+        <span style="color:var(--text-muted);font-size:0.85rem">Only approved savings are reflected in club totals.</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Member</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if invalid_entries %}
+                    {% for entry in invalid_entries %}
+                    <tr>
+                        <td>{{ entry.date }}</td>
+                        <td>{{ entry.first_name }} {{ entry.last_name }} ({{ entry.member_id }})</td>
+                        <td>{{ "{:,.0f}".format(entry.amount) }}</td>
+                        <td>{{ entry.description or '—' }}</td>
+                        <td><span class="badge badge-pending">{{ entry.status|capitalize }}</span></td>
+                        <td class="text-end">
+                            <form method="POST" action="{{ url_for('delete_invalid_saving', savings_id=entry.savings_id) }}" style="display:inline-block;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete invalid savings entry?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No invalid savings entries found.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

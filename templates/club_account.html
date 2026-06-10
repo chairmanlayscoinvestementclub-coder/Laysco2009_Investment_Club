@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Club Account Statement – Laysco2009{% endblock %}
+{% block extra_css %}
+<style>
+@media print {
+  .sidebar,.navbar,.app-footer,.btn,.no-print{display:none!important}
+  .main-content{margin:0!important;padding:20px!important}
+  body,.card{background:white!important;color:black!important}
+  .table{color:black!important}
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="page-title">Club Account Statement</h1>
+    <p class="page-subtitle">Complete financial overview of the club</p>
+  </div>
+  <button onclick="window.print()" class="btn btn-gold no-print">
+    <i class="fas fa-print me-2"></i>Print Statement
+  </button>
+</div>
+
+<!-- Main Figures -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-gold">
+      <div class="stat-icon" style="background:rgba(212,168,67,0.15)"><i class="fas fa-vault" style="color:var(--gold)"></i></div>
+      <div class="stat-value" style="color:var(--gold-light)">{{ "{:,.0f}".format(club_account.total_savings if club_account else 0) }}</div>
+      <div class="stat-label">Total Savings (UGX)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-orange">
+      <div class="stat-icon" style="background:rgba(255,125,59,0.12)"><i class="fas fa-hand-holding-usd" style="color:var(--accent-orange)"></i></div>
+      <div class="stat-value" style="color:var(--accent-orange)">{{ "{:,.0f}".format(loan_summary.total_outstanding if loan_summary else 0) }}</div>
+      <div class="stat-label">Outstanding Loans (UGX)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-purple">
+      <div class="stat-icon" style="background:rgba(139,92,246,0.12)"><i class="fas fa-receipt" style="color:#8B5CF6"></i></div>
+      <div class="stat-value" style="color:#A78BFA">{{ "{:,.0f}".format(expense_summary.total if expense_summary else 0) }}</div>
+      <div class="stat-label">Total Expenses (UGX)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-cyan">
+      <div class="stat-icon" style="background:rgba(0,212,255,0.12)"><i class="fas fa-clock" style="color:var(--accent-cyan)"></i></div>
+      <div class="stat-value" style="color:var(--accent-cyan)">{{ "{:,.0f}".format(pending_summary.total_amount if pending_summary else 0) }}</div>
+      <div class="stat-label">Pending Savings (UGX)</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Loan Summary -->
+  <div class="col-md-5">
+    <div class="card mb-4">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Loan Portfolio</h6></div>
+      <div class="card-body">
+        {% if loan_summary %}
+        <div style="display:grid;gap:12px">
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+            <span style="color:var(--text-muted);font-size:0.85rem">Total Loans Issued</span>
+            <span style="font-weight:700;color:var(--text-primary)">{{ loan_summary.total_loans }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+            <span style="color:var(--text-muted);font-size:0.85rem">Active Loans Value</span>
+            <span style="font-weight:700;color:var(--accent-orange)">UGX {{ "{:,.0f}".format(loan_summary.active_loans) }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+            <span style="color:var(--text-muted);font-size:0.85rem">Fully Approved (Pending disbursement)</span>
+            <span style="font-weight:700;color:var(--gold-light)">UGX {{ "{:,.0f}".format(loan_summary.approved_loans) }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0">
+            <span style="color:var(--text-muted);font-size:0.85rem">Total Outstanding</span>
+            <span style="font-weight:700;color:var(--accent-orange)">UGX {{ "{:,.0f}".format(loan_summary.total_outstanding) }}</span>
+          </div>
+        </div>
+        {% else %}
+        <div style="text-align:center;color:var(--text-muted);padding:24px">No loan data</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h6 class="section-title"><span class="gold-dot"></span>Pending Summary</h6></div>
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <span style="color:var(--text-muted);font-size:0.85rem">Pending Savings Count</span>
+          <span style="font-weight:700;color:var(--gold-light)">{{ pending_summary.count if pending_summary else 0 }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="color:var(--text-muted);font-size:0.85rem">Pending Amount</span>
+          <span style="font-weight:700;color:var(--gold-light)">UGX {{ "{:,.0f}".format(pending_summary.total_amount if pending_summary else 0) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Savings Breakdown -->
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="section-title"><span class="gold-dot"></span>Member Savings Breakdown</h6>
+        <span style="font-size:0.75rem;color:var(--text-muted)">{{ member_summary|length }} members</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>#</th><th>Member</th><th>Total Savings (UGX)</th><th>% of Total</th></tr></thead>
+          <tbody>
+          {% set grand_total = member_summary | sum(attribute='total_savings') %}
+          {% for m in member_summary %}
+          <tr>
+            <td style="color:var(--text-muted);font-size:0.78rem">{{ loop.index }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="avatar-sm" style="width:28px;height:28px;font-size:0.7rem">{{ m.first_name[0] }}{{ m.last_name[0] }}</div>
+                <div>
+                  <div style="font-weight:600;font-size:0.85rem">{{ m.first_name }} {{ m.last_name }}</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted)">#{{ m.member_id }}</div>
+                </div>
+              </div>
+            </td>
+            <td style="color:var(--gold-light);font-weight:700;font-family:'Space Grotesk',sans-serif;font-size:0.875rem">{{ "{:,.0f}".format(m.total_savings) }}</td>
+            <td>
+              {% if grand_total > 0 %}
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="progress flex-grow-1" style="height:4px">
+                  <div class="progress-bar" style="width:{{ (m.total_savings / grand_total * 100)|int }}%;background:var(--gold)"></div>
+                </div>
+                <span style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap">{{ "%.1f"|format(m.total_savings / grand_total * 100) }}%</span>
+              </div>
+              {% else %}0%{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text-muted)">No member data</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

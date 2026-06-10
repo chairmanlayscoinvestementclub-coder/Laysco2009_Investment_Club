@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Join Requests – Laysco2009{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="page-title">Join Requests</h1>
+        <p class="page-subtitle">Review and approve membership applications</p>
+    </div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;color:var(--gold-light)">
+        {{ requests|selectattr('status','eq','pending')|list|length }}
+        <span style="font-size:0.75rem;font-weight:600;color:var(--text-muted);display:block;text-align:right">Pending</span>
+    </div>
+</div>
+
+{% if requests %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>Applicant</th><th>Contact</th><th>Requested On</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for r in requests %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="avatar-sm">{{ r.first_name[0] }}{{ r.last_name[0] }}</div>
+                        <div>
+                            <div style="font-weight:700">{{ r.first_name }} {{ r.last_name }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div style="font-size:0.825rem;color:var(--text-secondary)">{{ r.email }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted)">{{ r.phone }}</div>
+                </td>
+                <td style="color:var(--text-muted);font-size:0.825rem">{{ r.requested_at[:16] if r.requested_at else '—' }}</td>
+                <td>
+                    <span class="badge {% if r.status=='pending' %}badge-pending{% elif r.status=='approved' %}badge-approved{% else %}badge-rejected{% endif %}">
+                        {{ r.status|capitalize }}
+                    </span>
+                </td>
+                <td>
+                    {% if r.status == 'pending' %}
+                    <div style="display:flex;gap:6px">
+                        <form method="POST" style="display:inline">
+                            <input type="hidden" name="request_id" value="{{ r.request_id }}">
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve {{ r.first_name }}?')">
+                                <i class="fas fa-check me-1"></i>Approve
+                            </button>
+                        </form>
+                        <form method="POST" style="display:inline">
+                            <input type="hidden" name="request_id" value="{{ r.request_id }}">
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject this request?')">
+                                <i class="fas fa-times me-1"></i>Reject
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span style="color:var(--text-muted);font-size:0.8rem">
+                        {% if r.approver_first %}by {{ r.approver_first }} {{ r.approver_last }}{% else %}Processed{% endif %}
+                    </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-user-clock fa-3x mb-3" style="color:var(--text-muted);opacity:0.3"></i>
+        <p style="color:var(--text-muted)">No join requests at the moment.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

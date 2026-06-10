@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Approve Transaction Edits – Laysco2009{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="page-title">Transaction Edit Approvals</h1>
+  <p class="page-subtitle">Review and approve requests to modify transaction records</p>
+</div>
+
+{% if edits %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr>
+        <th>Requested By</th><th>Transaction</th><th>Change</th><th>Date</th><th>Votes</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+      {% for e in edits %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar-sm">{{ e.first_name[0] }}{{ e.last_name[0] }}</div>
+            <div style="font-size:0.85rem;font-weight:600">{{ e.first_name }} {{ e.last_name }}</div>
+          </div>
+        </td>
+        <td>
+          <span class="badge {% if e.transaction_type=='savings' %}badge-approved{% elif e.transaction_type=='expense' %}badge-rejected{% else %}badge-active{% endif %}">
+            {{ e.transaction_type|capitalize }}
+          </span>
+          <span style="font-size:0.78rem;color:var(--text-muted);margin-left:6px">#{{ e.transaction_id }}</span>
+        </td>
+        <td style="font-size:0.8rem;color:var(--text-muted)">
+          {% if e.new_amount %}
+          <span style="color:var(--gold-light)">UGX {{ "{:,.0f}".format(e.new_amount) }}</span>
+          {% endif %}
+          {% if e.new_date %}
+          · {{ e.new_date }}
+          {% endif %}
+        </td>
+        <td style="color:var(--text-muted);font-size:0.78rem">{{ e.initiated_at[:10] if e.initiated_at else '—' }}</td>
+        <td>
+          <span style="font-size:0.82rem;color:{% if e.approve_count >= 2 %}var(--accent-green){% else %}var(--text-muted){% endif %}">
+            {{ e.approve_count }}/2
+          </span>
+        </td>
+        <td>
+          <form method="POST" style="display:inline">
+            <input type="hidden" name="edit_id" value="{{ e.edit_id }}">
+            <input type="hidden" name="decision" value="approve">
+            <button type="submit" class="btn btn-success btn-sm me-1" onclick="return confirm('Approve this edit?')">
+              <i class="fas fa-check"></i>
+            </button>
+          </form>
+          <form method="POST" style="display:inline">
+            <input type="hidden" name="edit_id" value="{{ e.edit_id }}">
+            <input type="hidden" name="decision" value="reject">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject this edit?')">
+              <i class="fas fa-times"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5">
+    <i class="fas fa-check-circle fa-3x mb-3" style="color:var(--accent-green);opacity:0.5"></i>
+    <p style="color:var(--text-muted)">No pending transaction edit requests.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
